@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de gastos · Flujo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #2d3142;
+      --color-ink:     #f5f5f5;
+      --color-muted:   #bfc0c0;
+      --color-accent:  #f08a59;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · Control de gastos</p>
+    <h1>¿Cómo funciona tu control de gastos?</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flujo-gastos-title flujo-gastos-desc">
+        <title id="flujo-gastos-title">¿Cómo funciona tu control de gastos?</title>
+        <desc id="flujo-gastos-desc">Diagrama de flujo: anotas un gasto, se resta del presupuesto de Q6,500 y, si ya gastaste el 80% o más, la app te avisa; si no, te muestra lo que te queda.</desc>
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(245,245,245,0.10)"/>
+          </pattern>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bfc0c0"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f08a59"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#2d3142"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+
+        <!-- Arrows (drawn first, behind nodes) -->
+        <line x1="500" y1="88" x2="500" y2="120" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="500" y1="168" x2="500" y2="200" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="500" y1="248" x2="500" y2="272" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Decision YES right (coral: the warning) -->
+        <line x1="600" y1="320" x2="720" y2="320" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- Decision NO down -->
+        <line x1="500" y1="368" x2="500" y2="408" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels -->
+        <rect x="648" y="300" width="24" height="12" rx="2" fill="#2d3142"/>
+        <text x="660" y="309" fill="#f08a59" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">SÍ</text>
+
+        <rect x="508" y="380" width="24" height="12" rx="2" fill="#2d3142"/>
+        <text x="520" y="389" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">NO</text>
+
+        <!-- Start oval -->
+        <rect x="420" y="40" width="160" height="48" rx="20" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
+        <text x="500" y="62" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Abrir la app</text>
+        <text x="500" y="77" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">celular o compu</text>
+
+        <!-- Step: register expense -->
+        <rect x="420" y="120" width="160" height="48" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="500" y="142" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Anotar un gasto</text>
+        <text x="500" y="157" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">monto + categoría</text>
+
+        <!-- Step: subtract -->
+        <rect x="420" y="200" width="160" height="48" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="500" y="222" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Restar de Q6,500</text>
+        <text x="500" y="237" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">presupuesto del mes</text>
+
+        <!-- Decision -->
+        <polygon points="500,272 600,320 500,368 400,320" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="500" y="318" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">¿Ya gastaste</text>
+        <text x="500" y="332" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">el 80% o más?</text>
+
+        <!-- End: warning (coral focal) -->
+        <rect x="720" y="292" width="160" height="56" rx="20" fill="rgba(240,138,89,0.08)" stroke="#f08a59" stroke-width="1"/>
+        <text x="800" y="318" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">⚠ Avisarte</text>
+        <text x="800" y="334" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">gastaste Q5,200 o más</text>
+
+        <!-- End: show remaining -->
+        <rect x="420" y="408" width="160" height="56" rx="20" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
+        <text x="500" y="434" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ver lo que te queda</text>
+        <text x="500" y="450" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">y gasto por categoría</text>
+
+        <!-- Legend -->
+        <line x1="40" y1="496" x2="960" y2="496" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <text x="40" y="512" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEYENDA · LA FORMA INDICA EL TIPO</text>
+
+        <rect x="40" y="528" width="24" height="12" rx="6" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
+        <text x="72" y="538" fill="#bfc0c0" font-size="8.5" font-family="'Geist', sans-serif">Inicio / fin (óvalo)</text>
+
+        <rect x="220" y="528" width="24" height="12" rx="2" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="252" y="538" fill="#bfc0c0" font-size="8.5" font-family="'Geist', sans-serif">Paso (rectángulo)</text>
+
+        <polygon points="412,534 424,528 436,534 424,540" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="448" y="538" fill="#bfc0c0" font-size="8.5" font-family="'Geist', sans-serif">Decisión (rombo)</text>
+
+        <line x1="604" y1="536" x2="632" y2="536" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="640" y="538" fill="#bfc0c0" font-size="8.5" font-family="'Geist', sans-serif">Aviso importante</text>
+
+        <line x1="768" y1="536" x2="796" y2="536" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="804" y="538" fill="#bfc0c0" font-size="8.5" font-family="'Geist', sans-serif">Camino normal</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

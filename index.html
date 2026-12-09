@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de gastos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #2d3142; color: #f5f5f5; max-width: 480px; margin: 0 auto; padding: 1.5rem; }
+    h1 { margin-top: 0; }
+    .queda { font-size: 2.5rem; font-weight: bold; margin: 0; }
+    form { display: flex; gap: 0.5rem; margin: 1.5rem 0; }
+    input, select, button { font-size: 1rem; padding: 0.6rem; border-radius: 6px; border: 1px solid #bfc0c0; }
+    input { width: 6rem; }
+    button { background: #f08a59; color: #2d3142; border: none; font-weight: bold; }
+    li { padding: 0.3rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Gastos de Zetsu_64</h1>
+
+  <!-- 1. Cuánto te queda -->
+  <p>Te queda este mes:</p>
+  <p class="queda" id="queda"></p>
+
+  <!-- 2. Anotar un gasto -->
+  <form id="formulario">
+    <input id="monto" type="number" min="0.01" step="0.01" placeholder="Q" required>
+    <select id="categoria">
+      <option>Comida</option>
+      <option>Transporte</option>
+      <option>Servicios</option>
+      <option>Entretenimiento</option>
+      <option>Otros</option>
+    </select>
+    <button>Anotar</button>
+  </form>
+
+  <!-- 3. Gasto por categoría -->
+  <h2>Gastado por categoría</h2>
+  <ul id="categorias"></ul>
+
+  <script>
+    const PRESUPUESTO = 6500;
+
+    // shortcut: los gastos se guardan solo en este navegador, así que el celular y la compu no se comparten todavía.
+    const gastos = JSON.parse(localStorage.getItem("gastos") || "[]");
+
+    function mostrar() {
+      const mes = new Date().toISOString().slice(0, 7); // ejemplo: "2026-12"
+      const delMes = gastos.filter(g => g.fecha.startsWith(mes));
+
+      const total = delMes.reduce((suma, g) => suma + g.monto, 0);
+      if (total >= PRESUPUESTO * 0.8) alert("Cudadio: ya gastas el 80% de tu presupuesto");
+      document.getElementById("queda").textContent = "Q" + (PRESUPUESTO - total).toFixed(2);
+      const porCategoria = {};
+      delMes.forEach(g => porCategoria[g.categoria] = (porCategoria[g.categoria] || 0) + g.monto);
+      document.getElementById("categorias").innerHTML = Object.entries(porCategoria)
+        .map(([nombre, monto]) => `<li>${nombre}: Q${monto.toFixed(2)}</li>`)
+        .join("");
+    }
+
+    document.getElementById("formulario").addEventListener("submit", evento => {
+      evento.preventDefault(); // evita que la página se recargue
+      gastos.push({
+        monto: Number(document.getElementById("monto").value),
+        categoria: document.getElementById("categoria").value,
+        fecha: new Date().toISOString(),
+      });
+      localStorage.setItem("gastos", JSON.stringify(gastos));
+      document.getElementById("monto").value = "";
+      mostrar();
+    });
+
+    mostrar();
+  </script>
+</body>
+</html>
