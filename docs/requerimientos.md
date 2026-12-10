@@ -17,6 +17,7 @@ Documento del Product Owner. Cada historia tiene criterios de aceptación: QA lo
 Como persona nueva, quiero crear mi cuenta con correo y contraseña, para guardar mis gastos.
 - [ ] Puedo registrarme con correo y contraseña.
 - [ ] No se puede usar un correo que ya está registrado.
+- [ ] La contraseña debe tener al menos 8 caracteres.
 
 **H2. Iniciar y cerrar sesión**
 Como usuario, quiero entrar y salir de mi cuenta, para que nadie más vea mis gastos.
