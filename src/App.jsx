@@ -16,7 +16,10 @@ function App() {
   );
   const [monto, setMonto] = useState("");
   const [categoria, setCategoria] = useState("Comida");
-  const total = gastos.reduce((suma, g) => suma + g.monto, 0);
+  const mes = new Date().toISOString().slice(0, 7);
+  const delMes = gastos.filter((g) => g.fecha.startsWith(mes));
+  const total = delMes.reduce((suma, g) => suma + g.monto, 0);
+
   function agregar(e) {
     e.preventDefault();
     if (Number(monto) <= 0) return;
@@ -63,7 +66,7 @@ function App() {
         {CATEGORIAS.map((c) => (
           <li key={c}>
             {c}: Q
-            {gastos
+            {delMes
               .filter((g) => g.categoria === c)
               .reduce((suma, g) => suma + g.monto, 0)}
           </li>
@@ -71,7 +74,7 @@ function App() {
       </ul>
       <h2>Mis gastos</h2>
       <ul>
-        {gastos.map((g) => (
+        {delMes.map((g) => (
           <li key={g.id}>
             {g.categoria}: Q{g.monto}
           </li>
