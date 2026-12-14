@@ -47,6 +47,8 @@ function App() {
       <form onSubmit={agregar}>
         <input
           type="number"
+          min="0.01"
+          step="0.01"
           value={monto}
           onChange={(e) => setMonto(e.target.value)}
           placeholder="Q"
@@ -61,7 +63,7 @@ function App() {
         </select>
         <button>Anotar</button>
       </form>
-      <h2>Gastos por categoria</h2>
+      <h2>Gastos por categorír  a</h2>
       <ul>
         {CATEGORIAS.map((c) => (
           <li key={c}>
