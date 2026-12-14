@@ -3,22 +3,31 @@ import { useState } from "react";
 const PRESUPUESTO = 6500;
 
 function App() {
-  const [gastos, setGastos] = useState([]);
+  const [gastos, setGastos] = useState(
+    JSON.parse(localStorage.getItem("gastos") || "[]"),
+  );
   const [monto, setMonto] = useState("");
   const [categoria, setCategoria] = useState("Comida");
-
   const total = gastos.reduce((suma, g) => suma + g.monto, 0);
-
   function agregar(e) {
     e.preventDefault();
     if (Number(monto) <= 0) return;
-    setGastos([...gastos, { id: Date.now(), categoria, monto: Number(monto) }]);
+    const nuevos = [
+      ...gastos,
+      {
+        id: Date.now(),
+        categoria,
+        monto: Number(monto),
+        fecha: new Date().toISOString(),
+      },
+    ];
+    setGastos(nuevos);
+    localStorage.setItem("gastos", JSON.stringify(nuevos));
     setMonto("");
   }
-
   return (
     <>
-      <h1>Gastos de Zetsu</h1>
+      <h1>Gastos de Generales</h1>
       <p>Te queda este mes:</p>
       <p className="queda">Q{PRESUPUESTO - total}</p>
 
