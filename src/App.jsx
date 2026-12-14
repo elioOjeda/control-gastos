@@ -1,7 +1,15 @@
 import { useState } from "react";
 
 const PRESUPUESTO = 6500;
-
+const CATEGORIAS = [
+  "Comida",
+  "Transporte",
+  "Servicios",
+  "Entretenimiento",
+  "Cerveza",
+  "Arbitraje",
+  "Otros",
+];
 function App() {
   const [gastos, setGastos] = useState(
     JSON.parse(localStorage.getItem("gastos") || "[]"),
@@ -33,7 +41,6 @@ function App() {
       {total >= PRESUPUESTO * 0.8 && (
         <p>⚠️ Cuidado: ya consumiste el 80% de tu presupuesto</p>
       )}
-
       <form onSubmit={agregar}>
         <input
           type="number"
@@ -45,15 +52,23 @@ function App() {
           value={categoria}
           onChange={(e) => setCategoria(e.target.value)}
         >
-          <option>Comida</option>
-          <option>Transporte</option>
-          <option>Servicios</option>
-          <option>Entretenimiento</option>
-          <option>Otros</option>
+          {CATEGORIAS.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
         </select>
         <button>Anotar</button>
       </form>
-
+      <h2>Gastos por categoria</h2>
+      <ul>
+        {CATEGORIAS.map((c) => (
+          <li key={c}>
+            {c}: Q
+            {gastos
+              .filter((g) => g.categoria === c)
+              .reduce((suma, g) => suma + g.monto, 0)}
+          </li>
+        ))}
+      </ul>
       <h2>Mis gastos</h2>
       <ul>
         {gastos.map((g) => (
