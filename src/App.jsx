@@ -63,7 +63,7 @@ function App() {
         </select>
         <button>Anotar</button>
       </form>
-      <h2>Gastos por categorír  a</h2>
+      <h2>Gastos por categoría</h2>
       <ul>
         {CATEGORIAS.map((c) => (
           <li key={c}>
