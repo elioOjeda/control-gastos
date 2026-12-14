@@ -30,6 +30,9 @@ function App() {
       <h1>Gastos de Generales</h1>
       <p>Te queda este mes:</p>
       <p className="queda">Q{PRESUPUESTO - total}</p>
+      {total >= PRESUPUESTO * 0.8 && (
+        <p>⚠️ Cuidado: ya consumiste el 80% de tu presupuesto</p>
+      )}
 
       <form onSubmit={agregar}>
         <input
