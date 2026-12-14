@@ -1,0 +1,48 @@
+body {
+  font-family: system-ui, sans-serif;
+  background: #2d3142;
+  color: #f5f5f5;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.queda {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+form {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+}
+
+input,
+select,
+button {
+  font-size: 1rem;
+  padding: 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #bfc0c0;
+}
+
+input {
+  width: 6rem;
+}
+
+button {
+  background: #f08a59;
+  color: #2d3142;
+  border: none;
+  font-weight: bold;
+}
+
+li {
+  padding: 0.3rem 0;
+}
