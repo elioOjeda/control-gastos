@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Registro from "./Registro";
 
 const PRESUPUESTO = 6500;
 const CATEGORIAS = [
@@ -39,6 +40,7 @@ function App() {
   return (
     <>
       <h1>Gastos de Generales</h1>
+      <Registro />
       <p>Te queda este mes:</p>
       <p className="queda">Q{PRESUPUESTO - total}</p>
       {total >= PRESUPUESTO * 0.8 && (
