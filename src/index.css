@@ -46,3 +46,13 @@ button {
 li {
   padding: 0.3rem 0;
 }
+
+form {
+  flex-wrap: wrap;
+}
+
+input[type="email"],
+input[type="password"] {
+  flex: 1;
+  min-width: 12rem;
+}
