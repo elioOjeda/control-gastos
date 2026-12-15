@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Login from "./Login";
+import { supabase } from "./supabase";
 import Registro from "./Registro";
 
 const PRESUPUESTO = 6500;
@@ -17,6 +19,13 @@ function App() {
   );
   const [monto, setMonto] = useState("");
   const [categoria, setCategoria] = useState("Comida");
+  const [sesion, setSesion] = useState(null);
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
+      setSesion(nuevaSesion);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
   const mes = new Date().toISOString().slice(0, 7);
   const delMes = gastos.filter((g) => g.fecha.startsWith(mes));
   const total = delMes.reduce((suma, g) => suma + g.monto, 0);
@@ -37,10 +46,21 @@ function App() {
     localStorage.setItem("gastos", JSON.stringify(nuevos));
     setMonto("");
   }
+  if (!sesion) {
+    return (
+      <>
+        <h1>Gastos de Generales</h1>
+        <h2>Entrar</h2>
+        <Login />
+        <h2>¿No tienes cuenta? Regístrate</h2>
+        <Registro />
+      </>
+    );
+  }
   return (
     <>
       <h1>Gastos de Generales</h1>
-      <Registro />
+      <button onClick={() => supabase.auth.signOut()}>Cerrar sesión</button>
       <p>Te queda este mes:</p>
       <p className="queda">Q{PRESUPUESTO - total}</p>
       {total >= PRESUPUESTO * 0.8 && (
