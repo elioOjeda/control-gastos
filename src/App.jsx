@@ -14,9 +14,7 @@ const CATEGORIAS = [
   "Otros",
 ];
 function App() {
-  const [gastos, setGastos] = useState(
-    JSON.parse(localStorage.getItem("gastos") || "[]"),
-  );
+  const [gastos, setGastos] = useState([]);
   const [monto, setMonto] = useState("");
   const [categoria, setCategoria] = useState("Comida");
   const [sesion, setSesion] = useState(null);
@@ -26,25 +24,36 @@ function App() {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (!sesion) return;
+    supabase
+      .from("gastos")
+      .select("*")
+      .order("fecha")
+      .then(({ data }) => setGastos(data || []));
+  }, [sesion]);
   const mes = new Date().toISOString().slice(0, 7);
   const delMes = gastos.filter((g) => g.fecha.startsWith(mes));
   const total = delMes.reduce((suma, g) => suma + g.monto, 0);
 
-  function agregar(e) {
+  async function agregar(e) {
     e.preventDefault();
     if (Number(monto) <= 0) return;
-    const nuevos = [
-      ...gastos,
-      {
-        id: Date.now(),
-        categoria,
-        monto: Number(monto),
-        fecha: new Date().toISOString(),
-      },
-    ];
-    setGastos(nuevos);
-    localStorage.setItem("gastos", JSON.stringify(nuevos));
+    const { data, error } = await supabase
+      .from("gastos")
+      .insert({ categoria, monto: Number(monto) })
+      .select()
+      .single();
+    if (error) {
+      alert("❌ No se pudo guardar el gasto");
+      return;
+    }
+    setGastos([...gastos, data]);
     setMonto("");
+  }
+  async function salir() {
+    await supabase.auth.signOut();
+    setGastos([]);
   }
   if (!sesion) {
     return (
@@ -60,7 +69,7 @@ function App() {
   return (
     <>
       <h1>Gastos de Generales</h1>
-      <button onClick={() => supabase.auth.signOut()}>Cerrar sesión</button>
+      <button onClick={salir}>Cerrar sesión</button>
       <p>Te queda este mes:</p>
       <p className="queda">Q{PRESUPUESTO - total}</p>
       {total >= PRESUPUESTO * 0.8 && (
