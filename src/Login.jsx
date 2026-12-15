@@ -5,13 +5,16 @@ function Login() {
   const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const [cargando, setCargando] = useState(false);
 
   async function entrar(e) {
     e.preventDefault();
+    setCargando(true);
     const { error } = await supabase.auth.signInWithPassword({
       email: correo,
       password: clave,
     });
+    setCargando(false);
     if (error) {
       setMensaje("❌ Correo o contraseña incorrectos");
     }
@@ -33,7 +36,7 @@ function Login() {
         placeholder="Contraseña"
         required
       />
-      <button>Entrar</button>
+      <button disabled={cargando}>{cargando ? "Espera..." : "Entrar"}</button>
       {mensaje && <p>{mensaje}</p>}
     </form>
   );

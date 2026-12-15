@@ -5,15 +5,20 @@ function Registro() {
   const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const [cargando, setCargando] = useState(false);
 
   async function registrar(e) {
     e.preventDefault();
+    setCargando(true);
     const { error } = await supabase.auth.signUp({
       email: correo,
       password: clave,
     });
+    setCargando(false);
     if (error) {
-      setMensaje("❌ " + error.message);
+      setMensaje(
+        "❌ No se pudo crear la cuenta. ¿Ya tienes una con ese correo?",
+      );
     } else {
       setMensaje("✅ ¡Cuenta creada!");
     }
@@ -36,7 +41,9 @@ function Registro() {
         minLength={8}
         required
       />
-      <button>Registrarme</button>
+      <button disabled={cargando}>
+        {cargando ? "Espera..." : "Registrarme"}
+      </button>
       {mensaje && <p>{mensaje}</p>}
     </form>
   );
