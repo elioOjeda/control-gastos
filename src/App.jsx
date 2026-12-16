@@ -142,6 +142,8 @@ function App() {
       </form>
       <p>Te queda este mes:</p>
       <p className="queda">Q{presupuesto - total}</p>
+      <progress value={total} max={presupuesto} />
+      <p>Llevas {Math.round((total / presupuesto) * 100)}% de tu presupuesto</p>
       {total >= presupuesto * 0.8 && (
         <p>⚠️ Cuidado: ya consumiste el 80% de tu presupuesto</p>
       )}
