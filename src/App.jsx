@@ -168,14 +168,20 @@ function App() {
       </form>
       <h2>Gastos por categoría</h2>
       <ul>
-        {CATEGORIAS.map((c) => (
-          <li key={c}>
-            {c}: Q
-            {delMes
-              .filter((g) => g.categoria === c)
-              .reduce((suma, g) => suma + g.monto, 0)}
-          </li>
-        ))}
+        {CATEGORIAS.map((c) => {
+          const suma = delMes
+            .filter((g) => g.categoria === c)
+            .reduce((s, g) => s + g.monto, 0);
+          const porcentaje = total > 0 ? (suma / total) * 100 : 0;
+          return (
+            <li key={c}>
+              {c}: Q{suma}
+              <div className="barra">
+                <div className="relleno" style={{ width: `${porcentaje}%` }} />
+              </div>
+            </li>
+          );
+        })}
       </ul>
       <h2>Mis gastos</h2>
       <ul>
