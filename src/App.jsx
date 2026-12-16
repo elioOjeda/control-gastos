@@ -3,7 +3,6 @@ import Login from "./Login";
 import { supabase } from "./supabase";
 import Registro from "./Registro";
 
-const PRESUPUESTO = 6500;
 const CATEGORIAS = [
   "Comida",
   "Transporte",
@@ -18,6 +17,8 @@ function App() {
   const [monto, setMonto] = useState("");
   const [categoria, setCategoria] = useState("Comida");
   const [sesion, setSesion] = useState(null);
+  const [presupuesto, setPresupuesto] = useState(6500);
+  const [nuevoPresupuesto, setNuevoPresupuesto] = useState("");
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
       setSesion(nuevaSesion);
@@ -31,6 +32,13 @@ function App() {
       .select("*")
       .order("fecha")
       .then(({ data }) => setGastos(data || []));
+    supabase
+      .from("perfiles")
+      .select("presupuesto")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setPresupuesto(data.presupuesto);
+      });
   }, [sesion]);
   const mes = new Date().toISOString().slice(0, 7);
   const delMes = gastos.filter((g) => g.fecha.startsWith(mes));
@@ -54,6 +62,7 @@ function App() {
   async function salir() {
     await supabase.auth.signOut();
     setGastos([]);
+    setPresupuesto(6500);
   }
   if (!sesion) {
     return (
@@ -66,13 +75,40 @@ function App() {
       </>
     );
   }
+  async function cambiarPresupuesto(e) {
+    e.preventDefault();
+    const nuevo = Number(nuevoPresupuesto);
+    if (nuevo <= 0) return;
+    const { error } = await supabase
+      .from("perfiles")
+      .upsert({ user_id: sesion.user.id, presupuesto: nuevo });
+    if (error) {
+      alert("❌ No se pudo guardar el presupuesto");
+      return;
+    }
+    setPresupuesto(nuevo);
+    setNuevoPresupuesto("");
+  }
   return (
     <>
       <h1>Gastos de Generales</h1>
       <button onClick={salir}>Cerrar sesión</button>
+      <p>Mi presupuesto: Q{presupuesto}</p>
+      <form onSubmit={cambiarPresupuesto}>
+        <input
+          type="number"
+          min="0.01"
+          step="0.01"
+          value={nuevoPresupuesto}
+          onChange={(e) => setNuevoPresupuesto(e.target.value)}
+          placeholder="Nuevo presupuesto"
+          required
+        />
+        <button>✏️ Cambiar</button>
+      </form>
       <p>Te queda este mes:</p>
-      <p className="queda">Q{PRESUPUESTO - total}</p>
-      {total >= PRESUPUESTO * 0.8 && (
+      <p className="queda">Q{presupuesto - total}</p>
+      {total >= presupuesto * 0.8 && (
         <p>⚠️ Cuidado: ya consumiste el 80% de tu presupuesto</p>
       )}
       <form onSubmit={agregar}>
