@@ -64,6 +64,15 @@ function App() {
     setGastos([]);
     setPresupuesto(6500);
   }
+  async function borrar(id) {
+    if (!confirm("¿Borrar este gasto?")) return;
+    const { error } = await supabase.from("gastos").delete().eq("id", id);
+    if (error) {
+      alert("❌ No se pudo borrar el gasto");
+      return;
+    }
+    setGastos(gastos.filter((g) => g.id !== id));
+  }
   if (!sesion) {
     return (
       <>
@@ -145,7 +154,8 @@ function App() {
       <ul>
         {delMes.map((g) => (
           <li key={g.id}>
-            {g.categoria}: Q{g.monto}
+            {g.categoria}: Q{g.monto}{" "}
+            <button onClick={() => borrar(g.id)}>🗑️</button>
           </li>
         ))}
       </ul>
