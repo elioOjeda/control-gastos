@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
+import CampoClave from "./CampoClave";
 
 function Registro() {
   const [correo, setCorreo] = useState("");
@@ -33,13 +34,10 @@ function Registro() {
         placeholder="Correo"
         required
       />
-      <input
-        type="password"
+      <CampoClave
         value={clave}
         onChange={(e) => setClave(e.target.value)}
-        placeholder="Contraseña"
         minLength={8}
-        required
       />
       <button disabled={cargando}>
         {cargando ? "Espera..." : "Registrarme"}

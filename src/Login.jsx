@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
+import CampoClave from "./CampoClave";
 
 function Login() {
   const [correo, setCorreo] = useState("");
@@ -29,13 +30,7 @@ function Login() {
         placeholder="Correo"
         required
       />
-      <input
-        type="password"
-        value={clave}
-        onChange={(e) => setClave(e.target.value)}
-        placeholder="Contraseña"
-        required
-      />
+      <CampoClave value={clave} onChange={(e) => setClave(e.target.value)} />
       <button disabled={cargando}>{cargando ? "Espera..." : "Entrar"}</button>
       {mensaje && <p>{mensaje}</p>}
     </form>
