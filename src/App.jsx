@@ -19,6 +19,10 @@ function App() {
   const [sesion, setSesion] = useState(null);
   const [presupuesto, setPresupuesto] = useState(6500);
   const [nuevoPresupuesto, setNuevoPresupuesto] = useState("");
+  const [editando, setEditando] = useState(null);
+  const [editMonto, setEditMonto] = useState("");
+  const [editCategoria, setEditCategoria] = useState("");
+
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
       setSesion(nuevaSesion);
@@ -72,6 +76,27 @@ function App() {
       return;
     }
     setGastos(gastos.filter((g) => g.id !== id));
+  }
+  function empezarEdicion(g) {
+    setEditando(g.id);
+    setEditMonto(String(g.monto));
+    setEditCategoria(g.categoria);
+  }
+  async function guardarEdicion(e) {
+    e.preventDefault();
+    if (Number(editMonto) <= 0) return;
+    const { data, error } = await supabase
+      .from("gastos")
+      .update({ categoria: editCategoria, monto: Number(editMonto) })
+      .eq("id", editando)
+      .select()
+      .single();
+    if (error) {
+      alert("❌ No se pudo editar el gasto");
+      return;
+    }
+    setGastos(gastos.map((g) => (g.id === editando ? data : g)));
+    setEditando(null);
   }
   if (!sesion) {
     return (
@@ -154,8 +179,36 @@ function App() {
       <ul>
         {delMes.map((g) => (
           <li key={g.id}>
-            {g.categoria}: Q{g.monto}{" "}
-            <button onClick={() => borrar(g.id)}>🗑️</button>
+            {editando === g.id ? (
+              <form onSubmit={guardarEdicion}>
+                <select
+                  value={editCategoria}
+                  onChange={(e) => setEditCategoria(e.target.value)}
+                >
+                  {CATEGORIAS.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={editMonto}
+                  onChange={(e) => setEditMonto(e.target.value)}
+                  required
+                />
+                <button>💾</button>
+                <button type="button" onClick={() => setEditando(null)}>
+                  ✖️
+                </button>
+              </form>
+            ) : (
+              <>
+                {g.categoria}: Q{g.monto}{" "}
+                <button onClick={() => empezarEdicion(g)}>✏️</button>
+                <button onClick={() => borrar(g.id)}>🗑️</button>
+              </>
+            )}
           </li>
         ))}
       </ul>
