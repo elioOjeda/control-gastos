@@ -1,0 +1,22 @@
+# Dependabot: revisa cada semana si hay versiones nuevas y abre PRs.
+# Junta las actualizaciones pequeñas (minor y patch) en un solo PR.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      npm-menores:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      acciones:
+        patterns:
+          - "*"
