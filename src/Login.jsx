@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
 import CampoClave from "./CampoClave";
+import { IconLock, IconMail } from "@tabler/icons-react";
 
 function Login() {
   const [correo, setCorreo] = useState("");
@@ -23,7 +24,9 @@ function Login() {
 
   return (
     <form onSubmit={entrar} className="form-acceso">
-      <label htmlFor="correo">Correo</label>
+      <label htmlFor="correo">
+        <IconMail size={18} /> Correo
+      </label>
       <input
         id="correo"
         type="email"
@@ -33,7 +36,9 @@ function Login() {
         autoComplete="email"
         required
       />
-      <label htmlFor="clave">Contraseña</label>
+      <label htmlFor="clave">
+        <IconLock size={18} /> Contraseña
+      </label>
       <CampoClave
         id="clave"
         value={clave}

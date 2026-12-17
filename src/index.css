@@ -166,3 +166,16 @@ progress {
 .centrado {
   text-align: center;
 }
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.form-acceso label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
