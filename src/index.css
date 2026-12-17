@@ -179,3 +179,11 @@ button {
   align-items: center;
   gap: 0.4rem;
 }
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #ffc857;
+  font-weight: bold;
+}
