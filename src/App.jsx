@@ -7,6 +7,7 @@ import {
   IconLogout,
   IconPencil,
   IconTrash,
+  IconWallet,
   IconX,
 } from "@tabler/icons-react";
 
@@ -135,136 +136,157 @@ function App() {
   }
   return (
     <>
-      <h1>Gastos de Generales</h1>
-      <button onClick={salir}>
-        <IconLogout size={18} /> Cerrar sesión
-      </button>
+      <header className="barra-superior">
+        <div className="logo">
+          <IconWallet size={28} color="#f08a59" />
+          <h1>Gastos de Generales</h1>
+        </div>
+        <button onClick={salir}>
+          <IconLogout size={18} /> Cerrar sesión
+        </button>
+      </header>
       {errorCarga && (
         <p className="error">
           No se pudieron cargar tus gastos. Revisa tu conexión y recarga la
           página.
         </p>
       )}
-      <p>Mi presupuesto: {dinero.format(presupuesto)}</p>
-      <form onSubmit={cambiarPresupuesto}>
-        <input
-          type="number"
-          min="0.01"
-          step="0.01"
-          value={nuevoPresupuesto}
-          onChange={(e) => setNuevoPresupuesto(e.target.value)}
-          onKeyDown={soloNumeros}
-          placeholder="Nuevo presupuesto"
-          required
-        />
-        <button>
-          <IconPencil size={18} /> Cambiar
-        </button>
-      </form>
-      <p>Te queda este mes:</p>
-      <p className="queda">{dinero.format(presupuesto - total)}</p>
-      <progress value={total} max={presupuesto} />
-      <p>Llevas {Math.round((total / presupuesto) * 100)}% de tu presupuesto</p>
-      {total >= presupuesto * 0.8 && (
-        <p className="aviso">
-          <IconAlertTriangle size={18} /> Cuidado: ya consumiste el 80% de tu
-          presupuesto
+      <section className="panel">
+        <p>Mi presupuesto: {dinero.format(presupuesto)}</p>
+        <form onSubmit={cambiarPresupuesto}>
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={nuevoPresupuesto}
+            onChange={(e) => setNuevoPresupuesto(e.target.value)}
+            onKeyDown={soloNumeros}
+            placeholder="Nuevo presupuesto"
+            required
+          />
+          <button>
+            <IconPencil size={18} /> Cambiar
+          </button>
+        </form>
+        <p>Te queda este mes:</p>
+        <p className="queda">{dinero.format(presupuesto - total)}</p>
+        <progress value={total} max={presupuesto} />
+        <p>
+          Llevas {Math.round((total / presupuesto) * 100)}% de tu presupuesto
         </p>
-      )}
-      <form onSubmit={agregar}>
-        <input
-          type="number"
-          min="0.01"
-          step="0.01"
-          value={monto}
-          onChange={(e) => setMonto(e.target.value)}
-          onKeyDown={soloNumeros}
-          placeholder="Q"
-        />
-        <select
-          value={categoria}
-          onChange={(e) => setCategoria(e.target.value)}
-        >
-          {CATEGORIAS.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <button>Anotar</button>
-      </form>
-      <h2>Gastos por categoría</h2>
-      <ul>
-        {CATEGORIAS.map((c) => {
-          const suma = delMes
-            .filter((g) => g.categoria === c)
-            .reduce((s, g) => s + g.monto, 0);
-          const porcentaje = total > 0 ? (suma / total) * 100 : 0;
-          return (
-            <li key={c}>
-              {c}: {dinero.format(suma)}
-              <div className="barra">
-                <div className="relleno" style={{ width: `${porcentaje}%` }} />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      <h2>Mis gastos</h2>
-      <ul>
-        {delMes.map((g) => (
-          <li key={g.id}>
-            {editando === g.id ? (
-              <form onSubmit={guardarEdicion}>
-                <select
-                  value={editCategoria}
-                  onChange={(e) => setEditCategoria(e.target.value)}
-                >
-                  {CATEGORIAS.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  value={editMonto}
-                  onChange={(e) => setEditMonto(e.target.value)}
-                  onKeyDown={soloNumeros}
-                  required
-                />
-                <button aria-label="Guardar" title="Guardar">
-                  <IconDeviceFloppy size={18} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditando(null)}
-                  aria-label="Cancelar"
-                  title="Cancelar"
-                >
-                  <IconX size={18} />
-                </button>
-              </form>
-            ) : (
-              <>
-                {g.categoria}: {dinero.format(g.monto)}{" "}
-                <button
-                  onClick={() => empezarEdicion(g)}
-                  aria-label="Editar"
-                  title="Editar"
-                >
-                  <IconPencil size={18} />
-                </button>
-                <button
-                  onClick={() => borrar(g.id)}
-                  aria-label="Borrar"
-                  title="Borrar"
-                >
-                  <IconTrash size={18} />
-                </button>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+        {total >= presupuesto * 0.8 && (
+          <p className="aviso">
+            <IconAlertTriangle size={18} /> Cuidado: ya consumiste el 80% de tu
+            presupuesto
+          </p>
+        )}
+      </section>
+      <section className="panel">
+        <h2>Anotar gasto</h2>
+        <form onSubmit={agregar}>
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={monto}
+            onChange={(e) => setMonto(e.target.value)}
+            onKeyDown={soloNumeros}
+            placeholder="Q"
+          />
+          <select
+            value={categoria}
+            onChange={(e) => setCategoria(e.target.value)}
+          >
+            {CATEGORIAS.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+          <button>Anotar</button>
+        </form>
+      </section>
+      <div className="columnas">
+        <section className="panel">
+          <h2>Gastos por categoría</h2>
+          <ul>
+            {CATEGORIAS.map((c) => {
+              const suma = delMes
+                .filter((g) => g.categoria === c)
+                .reduce((s, g) => s + g.monto, 0);
+              const porcentaje = total > 0 ? (suma / total) * 100 : 0;
+              return (
+                <li key={c}>
+                  {c}: {dinero.format(suma)}
+                  <div className="barra">
+                    <div
+                      className="relleno"
+                      style={{ width: `${porcentaje}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <section className="panel">
+          <h2>Mis gastos</h2>
+          <ul>
+            {delMes.map((g) => (
+              <li key={g.id}>
+                {editando === g.id ? (
+                  <form onSubmit={guardarEdicion}>
+                    <select
+                      value={editCategoria}
+                      onChange={(e) => setEditCategoria(e.target.value)}
+                    >
+                      {CATEGORIAS.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      value={editMonto}
+                      onChange={(e) => setEditMonto(e.target.value)}
+                      onKeyDown={soloNumeros}
+                      required
+                    />
+                    <button aria-label="Guardar" title="Guardar">
+                      <IconDeviceFloppy size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditando(null)}
+                      aria-label="Cancelar"
+                      title="Cancelar"
+                    >
+                      <IconX size={18} />
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    {g.categoria}: {dinero.format(g.monto)}{" "}
+                    <button
+                      onClick={() => empezarEdicion(g)}
+                      aria-label="Editar"
+                      title="Editar"
+                    >
+                      <IconPencil size={18} />
+                    </button>
+                    <button
+                      onClick={() => borrar(g.id)}
+                      aria-label="Borrar"
+                      title="Borrar"
+                    >
+                      <IconTrash size={18} />
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </>
   );
 }
