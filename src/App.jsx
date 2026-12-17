@@ -6,6 +6,7 @@ import {
   IconDeviceFloppy,
   IconLogout,
   IconPencil,
+  IconPlus,
   IconTrash,
   IconWallet,
   IconX,
@@ -38,6 +39,7 @@ function App() {
   const [editMonto, setEditMonto] = useState("");
   const [editCategoria, setEditCategoria] = useState("");
   const [errorCarga, setErrorCarga] = useState(false);
+  const [cambiando, setCambiando] = useState(false);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -130,6 +132,7 @@ function App() {
     }
     setPresupuesto(nuevo);
     setNuevoPresupuesto("");
+    setCambiando(false);
   }
   if (!sesion) {
     return <Acceso />;
@@ -141,8 +144,13 @@ function App() {
           <IconWallet size={28} color="#f08a59" />
           <h1>Gastos de Generales</h1>
         </div>
-        <button onClick={salir}>
-          <IconLogout size={18} /> Cerrar sesión
+        <button
+          onClick={salir}
+          aria-label="Cerrar sesión"
+          title="Cerrar sesión"
+        >
+          <IconLogout size={18} />
+          <span className="solo-compu">Cerrar sesión</span>
         </button>
       </header>
       {errorCarga && (
@@ -152,27 +160,38 @@ function App() {
         </p>
       )}
       <section className="panel">
-        <p>Mi presupuesto: {dinero.format(presupuesto)}</p>
-        <form onSubmit={cambiarPresupuesto}>
-          <input
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={nuevoPresupuesto}
-            onChange={(e) => setNuevoPresupuesto(e.target.value)}
-            onKeyDown={soloNumeros}
-            placeholder="Nuevo presupuesto"
-            required
-          />
-          <button>
-            <IconPencil size={18} /> Cambiar
+        <div className="panel-titulo">
+          <h2>Presupuesto mensual</h2>
+          <button
+            type="button"
+            className="enlace"
+            onClick={() => setCambiando(!cambiando)}
+          >
+            <IconPencil size={18} /> {cambiando ? "Cerrar" : "Cambiar"}
           </button>
-        </form>
-        <p>Te queda este mes:</p>
+        </div>
+        {cambiando && (
+          <form onSubmit={cambiarPresupuesto}>
+            <input
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={nuevoPresupuesto}
+              onChange={(e) => setNuevoPresupuesto(e.target.value)}
+              onKeyDown={soloNumeros}
+              placeholder="Nuevo presupuesto"
+              required
+            />
+            <button>Guardar</button>
+          </form>
+        )}
+        <p className="detalle">Te queda este mes:</p>
         <p className="queda">{dinero.format(presupuesto - total)}</p>
+        <p className="detalle">De un total de {dinero.format(presupuesto)}</p>
         <progress value={total} max={presupuesto} />
-        <p>
-          Llevas {Math.round((total / presupuesto) * 100)}% de tu presupuesto
+        <p className="detalle">
+          {Math.round((total / presupuesto) * 100)}% consumido ·{" "}
+          {dinero.format(total)} gastados
         </p>
         {total >= presupuesto * 0.8 && (
           <p className="aviso">
@@ -183,7 +202,7 @@ function App() {
       </section>
       <section className="panel">
         <h2>Anotar gasto</h2>
-        <form onSubmit={agregar}>
+        <form onSubmit={agregar} className="form-anotar">
           <input
             type="number"
             min="0.01"
@@ -201,7 +220,9 @@ function App() {
               <option key={c}>{c}</option>
             ))}
           </select>
-          <button>Anotar</button>
+          <button>
+            <IconPlus size={18} /> Anotar
+          </button>
         </form>
       </section>
       <div className="columnas">
