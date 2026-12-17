@@ -73,3 +73,7 @@ progress {
   background: #f08a59;
   height: 100%;
 }
+.error {
+  color: #ff6b6b;
+  font-weight: bold;
+}
