@@ -22,16 +22,28 @@ function Login() {
   }
 
   return (
-    <form onSubmit={entrar}>
+    <form onSubmit={entrar} className="form-acceso">
+      <label htmlFor="correo">Correo</label>
       <input
+        id="correo"
         type="email"
         value={correo}
         onChange={(e) => setCorreo(e.target.value)}
-        placeholder="Correo"
+        placeholder="ejemplo@correo.com"
+        autoComplete="email"
         required
       />
-      <CampoClave value={clave} onChange={(e) => setClave(e.target.value)} />
-      <button disabled={cargando}>{cargando ? "Espera..." : "Entrar"}</button>
+      <label htmlFor="clave">Contraseña</label>
+      <CampoClave
+        id="clave"
+        value={clave}
+        onChange={(e) => setClave(e.target.value)}
+        placeholder="Tu contraseña"
+        autoComplete="current-password"
+      />
+      <button className="primario" disabled={cargando}>
+        {cargando ? "Espera..." : "Entrar"}
+      </button>
       {mensaje && <p>{mensaje}</p>}
     </form>
   );
