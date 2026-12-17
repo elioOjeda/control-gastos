@@ -250,3 +250,34 @@ button {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.panel-titulo {
+  margin-bottom: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-titulo h2 {
+  margin: 0;
+}
+
+.detalle {
+  color: #bfc0c0;
+  margin: 0.4rem 0;
+}
+
+.form-anotar input,
+.form-anotar select {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .solo-compu {
+    display: none;
+  }
+
+  .form-anotar button {
+    flex-basis: 100%;
+  }
+}
