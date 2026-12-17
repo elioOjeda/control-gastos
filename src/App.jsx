@@ -131,12 +131,7 @@ function App() {
     setNuevoPresupuesto("");
   }
   if (!sesion) {
-    return (
-      <>
-        <h1 className="centrado">Gastos de Generales</h1>
-        <Acceso />
-      </>
-    );
+    return <Acceso />;
   }
   return (
     <>
