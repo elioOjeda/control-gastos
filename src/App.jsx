@@ -98,17 +98,6 @@ function App() {
     setGastos(gastos.map((g) => (g.id === editando ? data : g)));
     setEditando(null);
   }
-  if (!sesion) {
-    return (
-      <>
-        <h1>Gastos de Generales</h1>
-        <h2>Entrar</h2>
-        <Login />
-        <h2>¿No tienes cuenta? Regístrate</h2>
-        <Registro />
-      </>
-    );
-  }
   async function cambiarPresupuesto(e) {
     e.preventDefault();
     const nuevo = Number(nuevoPresupuesto);
@@ -122,6 +111,17 @@ function App() {
     }
     setPresupuesto(nuevo);
     setNuevoPresupuesto("");
+  }
+  if (!sesion) {
+    return (
+      <>
+        <h1>Gastos de Generales</h1>
+        <h2>Entrar</h2>
+        <Login />
+        <h2>¿No tienes cuenta? Regístrate</h2>
+        <Registro />
+      </>
+    );
   }
   return (
     <>
