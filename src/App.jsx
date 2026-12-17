@@ -29,6 +29,7 @@ function App() {
   const [editando, setEditando] = useState(null);
   const [editMonto, setEditMonto] = useState("");
   const [editCategoria, setEditCategoria] = useState("");
+  const [errorCarga, setErrorCarga] = useState(false);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -42,7 +43,10 @@ function App() {
       .from("gastos")
       .select("*")
       .order("fecha")
-      .then(({ data }) => setGastos(data || []));
+      .then(({ data, error }) => {
+        setErrorCarga(Boolean(error));
+        setGastos(data || []);
+      });
     supabase
       .from("perfiles")
       .select("presupuesto")
@@ -134,6 +138,12 @@ function App() {
     <>
       <h1>Gastos de Generales</h1>
       <button onClick={salir}>Cerrar sesión</button>
+      {errorCarga && (
+        <p className="error">
+          No se pudieron cargar tus gastos. Revisa tu conexión y recarga la
+          página.
+        </p>
+      )}
       <p>Mi presupuesto: {dinero.format(presupuesto)}</p>
       <form onSubmit={cambiarPresupuesto}>
         <input
