@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import Login from "./Login";
 import { supabase } from "./supabase";
-import Registro from "./Registro";
+import Acceso from "./Acceso";
 
 const CATEGORIAS = [
   "Comida",
@@ -127,10 +126,7 @@ function App() {
     return (
       <>
         <h1>Gastos de Generales</h1>
-        <h2>Entrar</h2>
-        <Login />
-        <h2>¿No tienes cuenta? Regístrate</h2>
-        <Registro />
+        <Acceso />
       </>
     );
   }
