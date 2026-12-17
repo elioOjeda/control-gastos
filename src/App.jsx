@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import Acceso from "./Acceso";
+import {
+  IconAlertTriangle,
+  IconDeviceFloppy,
+  IconLogout,
+  IconPencil,
+  IconTrash,
+  IconX,
+} from "@tabler/icons-react";
 
 const CATEGORIAS = [
   "Comida",
@@ -133,7 +141,9 @@ function App() {
   return (
     <>
       <h1>Gastos de Generales</h1>
-      <button onClick={salir}>Cerrar sesión</button>
+      <button onClick={salir}>
+        <IconLogout size={18} /> Cerrar sesión
+      </button>
       {errorCarga && (
         <p className="error">
           No se pudieron cargar tus gastos. Revisa tu conexión y recarga la
@@ -152,14 +162,19 @@ function App() {
           placeholder="Nuevo presupuesto"
           required
         />
-        <button>✏️ Cambiar</button>
+        <button>
+          <IconPencil size={18} /> Cambiar
+        </button>
       </form>
       <p>Te queda este mes:</p>
       <p className="queda">{dinero.format(presupuesto - total)}</p>
       <progress value={total} max={presupuesto} />
       <p>Llevas {Math.round((total / presupuesto) * 100)}% de tu presupuesto</p>
       {total >= presupuesto * 0.8 && (
-        <p>⚠️ Cuidado: ya consumiste el 80% de tu presupuesto</p>
+        <p className="aviso">
+          <IconAlertTriangle size={18} /> Cuidado: ya consumiste el 80% de tu
+          presupuesto
+        </p>
       )}
       <form onSubmit={agregar}>
         <input
@@ -221,16 +236,35 @@ function App() {
                   onKeyDown={soloNumeros}
                   required
                 />
-                <button>💾</button>
-                <button type="button" onClick={() => setEditando(null)}>
-                  ✖️
+                <button aria-label="Guardar" title="Guardar">
+                  <IconDeviceFloppy size={18} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditando(null)}
+                  aria-label="Cancelar"
+                  title="Cancelar"
+                >
+                  <IconX size={18} />
                 </button>
               </form>
             ) : (
               <>
                 {g.categoria}: {dinero.format(g.monto)}{" "}
-                <button onClick={() => empezarEdicion(g)}>✏️</button>
-                <button onClick={() => borrar(g.id)}>🗑️</button>
+                <button
+                  onClick={() => empezarEdicion(g)}
+                  aria-label="Editar"
+                  title="Editar"
+                >
+                  <IconPencil size={18} />
+                </button>
+                <button
+                  onClick={() => borrar(g.id)}
+                  aria-label="Borrar"
+                  title="Borrar"
+                >
+                  <IconTrash size={18} />
+                </button>
               </>
             )}
           </li>

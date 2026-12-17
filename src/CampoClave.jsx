@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { IconEye, IconEyeOff } from "@tabler/icons-react";
 
 function CampoClave(props) {
   const [ver, setVer] = useState(false);
@@ -16,6 +17,7 @@ function CampoClave(props) {
         required
       />
       <button type="button" className="ver" onClick={() => setVer(!ver)}>
+        {ver ? <IconEyeOff size={18} /> : <IconEye size={18} />}
         {ver ? "Ocultar" : "Ver"}
       </button>
     </div>

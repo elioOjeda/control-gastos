@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
 import CampoClave from "./CampoClave";
+import { IconLock, IconMail } from "@tabler/icons-react";
 
 function Registro() {
   const [correo, setCorreo] = useState("");
@@ -17,17 +18,17 @@ function Registro() {
     });
     setCargando(false);
     if (error) {
-      setMensaje(
-        "❌ No se pudo crear la cuenta. ¿Ya tienes una con ese correo?",
-      );
+      setMensaje("No se pudo crear la cuenta. ¿Ya tienes una con ese correo?");
     } else {
-      setMensaje("✅ ¡Cuenta creada!");
+      setMensaje("¡Cuenta creada! Ya puedes iniciar sesión");
     }
   }
 
   return (
     <form onSubmit={registrar} className="form-acceso">
-      <label htmlFor="correo">Correo</label>
+      <label htmlFor="correo">
+        <IconMail size={18} /> Correo
+      </label>
       <input
         id="correo"
         type="email"
@@ -37,7 +38,9 @@ function Registro() {
         autoComplete="email"
         required
       />
-      <label htmlFor="clave">Contraseña</label>
+      <label htmlFor="clave">
+        <IconLock size={18} /> Contraseña
+      </label>
       <CampoClave
         id="clave"
         value={clave}
