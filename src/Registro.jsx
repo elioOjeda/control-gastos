@@ -26,20 +26,27 @@ function Registro() {
   }
 
   return (
-    <form onSubmit={registrar}>
+    <form onSubmit={registrar} className="form-acceso">
+      <label htmlFor="correo">Correo</label>
       <input
+        id="correo"
         type="email"
         value={correo}
         onChange={(e) => setCorreo(e.target.value)}
-        placeholder="Correo"
+        placeholder="ejemplo@correo.com"
+        autoComplete="email"
         required
       />
+      <label htmlFor="clave">Contraseña</label>
       <CampoClave
+        id="clave"
         value={clave}
         onChange={(e) => setClave(e.target.value)}
+        placeholder="Mínimo 8 caracteres"
         minLength={8}
+        autoComplete="new-password"
       />
-      <button disabled={cargando}>
+      <button className="primario" disabled={cargando}>
         {cargando ? "Espera..." : "Registrarme"}
       </button>
       {mensaje && <p>{mensaje}</p>}

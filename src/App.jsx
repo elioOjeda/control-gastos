@@ -125,7 +125,7 @@ function App() {
   if (!sesion) {
     return (
       <>
-        <h1>Gastos de Generales</h1>
+        <h1 className="centrado">Gastos de Generales</h1>
         <Acceso />
       </>
     );

@@ -77,3 +77,92 @@ progress {
   color: #ff6b6b;
   font-weight: bold;
 }
+
+.tarjeta {
+  background: #ffffff;
+  color: #2d3142;
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  max-width: 360px;
+  margin: 2rem auto;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.tarjeta h2 {
+  margin-top: 0;
+}
+
+.form-acceso {
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+  text-align: left;
+}
+
+.form-acceso label {
+  font-weight: bold;
+  margin-top: 0.6rem;
+}
+
+.form-acceso input {
+  flex: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.campo-clave {
+  position: relative;
+}
+
+.campo-clave input {
+  padding-right: 5.5rem;
+}
+
+.ver {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  color: #4f5d75;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+.primario {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.8rem;
+}
+
+.primario:disabled {
+  opacity: 0.6;
+}
+
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #6b7080;
+  font-size: 0.9rem;
+  margin: 1.5rem 0 0.3rem;
+}
+
+.separador::before,
+.separador::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid #d0d0d6;
+}
+
+.enlace {
+  background: none;
+  color: #b4501e;
+  text-decoration: underline;
+  padding: 0.3rem;
+}
+
+.centrado {
+  text-align: center;
+}

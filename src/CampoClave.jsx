@@ -4,19 +4,21 @@ function CampoClave(props) {
   const [ver, setVer] = useState(false);
 
   return (
-    <>
+    <div className="campo-clave">
       <input
+        id={props.id}
         type={ver ? "text" : "password"}
         value={props.value}
         onChange={props.onChange}
-        placeholder="Contraseña"
+        placeholder={props.placeholder}
         minLength={props.minLength}
+        autoComplete={props.autoComplete}
         required
       />
-      <button type="button" onClick={() => setVer(!ver)}>
-        {ver ? "🙈" : "👁️"}
+      <button type="button" className="ver" onClick={() => setVer(!ver)}>
+        {ver ? "Ocultar" : "Ver"}
       </button>
-    </>
+    </div>
   );
 }
 
