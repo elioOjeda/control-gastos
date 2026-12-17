@@ -12,6 +12,9 @@ const CATEGORIAS = [
   "Arbitraje",
   "Otros",
 ];
+function soloNumeros(e) {
+  if (["e", "E", "+", "-"].includes(e.key)) e.preventDefault();
+}
 function App() {
   const [gastos, setGastos] = useState([]);
   const [monto, setMonto] = useState("");
@@ -135,6 +138,7 @@ function App() {
           step="0.01"
           value={nuevoPresupuesto}
           onChange={(e) => setNuevoPresupuesto(e.target.value)}
+          onKeyDown={soloNumeros}
           placeholder="Nuevo presupuesto"
           required
         />
@@ -154,6 +158,7 @@ function App() {
           step="0.01"
           value={monto}
           onChange={(e) => setMonto(e.target.value)}
+          onKeyDown={soloNumeros}
           placeholder="Q"
         />
         <select
@@ -203,6 +208,7 @@ function App() {
                   step="0.01"
                   value={editMonto}
                   onChange={(e) => setEditMonto(e.target.value)}
+                  onKeyDown={soloNumeros}
                   required
                 />
                 <button>💾</button>
