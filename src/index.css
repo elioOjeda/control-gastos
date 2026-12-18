@@ -328,3 +328,42 @@ button {
   align-items: center;
   gap: 0.4rem;
 }
+
+.tarjeta-gasto {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  background: #2d3142;
+  border: 1px solid #4f5d75;
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.tarjeta-gasto form {
+  margin: 0;
+  flex: 1;
+}
+
+.info-gasto {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.info-gasto small {
+  display: block;
+  color: #bfc0c0;
+}
+
+.acciones {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.acciones button {
+  background: none;
+  color: #f08a59;
+  padding: 0.3rem;
+}
