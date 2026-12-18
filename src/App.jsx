@@ -29,6 +29,15 @@ const dinero = new Intl.NumberFormat("es-GT", {
   style: "currency",
   currency: "GTQ",
 });
+function fechaCorta(fecha) {
+  const d = new Date(fecha);
+  const hoy = new Date();
+  const ayer = new Date();
+  ayer.setDate(hoy.getDate() - 1);
+  if (d.toDateString() === hoy.toDateString()) return "Hoy";
+  if (d.toDateString() === ayer.toDateString()) return "Ayer";
+  return d.toLocaleDateString("es-GT", { day: "2-digit", month: "2-digit" });
+}
 function App() {
   const [gastos, setGastos] = useState([]);
   const [monto, setMonto] = useState("");
@@ -69,6 +78,7 @@ function App() {
   const mes = new Date().toISOString().slice(0, 7);
   const delMes = gastos.filter((g) => g.fecha.startsWith(mes));
   const total = delMes.reduce((suma, g) => suma + g.monto, 0);
+  const recientes = [...delMes].reverse();
 
   async function agregar(e) {
     e.preventDefault();
@@ -266,9 +276,9 @@ function App() {
         </section>
         <section className="panel">
           <h2>Mis gastos</h2>
-          <ul>
-            {delMes.map((g) => (
-              <li key={g.id}>
+          <ul className="lista">
+            {recientes.map((g) => (
+              <li key={g.id} className="tarjeta-gasto">
                 {editando === g.id ? (
                   <form onSubmit={guardarEdicion}>
                     <select
@@ -302,21 +312,31 @@ function App() {
                   </form>
                 ) : (
                   <>
-                    {g.categoria}: {dinero.format(g.monto)}{" "}
-                    <button
-                      onClick={() => empezarEdicion(g)}
-                      aria-label="Editar"
-                      title="Editar"
-                    >
-                      <IconPencil size={18} />
-                    </button>
-                    <button
-                      onClick={() => borrar(g.id)}
-                      aria-label="Borrar"
-                      title="Borrar"
-                    >
-                      <IconTrash size={18} />
-                    </button>
+                    <span className="info-gasto">
+                      <IconoCategoria nombre={g.categoria} />
+                      <span>
+                        <strong>{g.categoria}</strong>
+                        <small>
+                          {dinero.format(g.monto)} · {fechaCorta(g.fecha)}
+                        </small>
+                      </span>
+                    </span>
+                    <span className="acciones">
+                      <button
+                        onClick={() => empezarEdicion(g)}
+                        aria-label="Editar"
+                        title="Editar"
+                      >
+                        <IconPencil size={18} />
+                      </button>
+                      <button
+                        onClick={() => borrar(g.id)}
+                        aria-label="Borrar"
+                        title="Borrar"
+                      >
+                        <IconTrash size={18} />
+                      </button>
+                    </span>
                   </>
                 )}
               </li>
