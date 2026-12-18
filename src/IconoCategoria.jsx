@@ -1,0 +1,26 @@
+import {
+  IconBeer,
+  IconBolt,
+  IconCar,
+  IconMovie,
+  IconPackage,
+  IconScale,
+  IconToolsKitchen2,
+} from "@tabler/icons-react";
+
+const ICONOS = {
+  Comida: IconToolsKitchen2,
+  Transporte: IconCar,
+  Servicios: IconBolt,
+  Entretenimiento: IconMovie,
+  Cerveza: IconBeer,
+  Arbitraje: IconScale,
+  Otros: IconPackage,
+};
+
+function IconoCategoria({ nombre }) {
+  const Icono = ICONOS[nombre] ?? IconPackage;
+  return <Icono size={18} />;
+}
+
+export default IconoCategoria;
