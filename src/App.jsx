@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import Acceso from "./Acceso";
+import IconoCategoria from "./IconoCategoria";
 import {
   IconAlertTriangle,
   IconDeviceFloppy,
@@ -224,19 +225,34 @@ function App() {
             <IconPlus size={18} /> Anotar
           </button>
         </form>
+        <div className="chips">
+          {CATEGORIAS.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={c === categoria ? "chip activo" : "chip"}
+              onClick={() => setCategoria(c)}
+            >
+              <IconoCategoria nombre={c} /> {c}
+            </button>
+          ))}
+        </div>
       </section>
       <div className="columnas">
         <section className="panel">
           <h2>Gastos por categoría</h2>
-          <ul>
+          <ul className="lista">
             {CATEGORIAS.map((c) => {
               const suma = delMes
                 .filter((g) => g.categoria === c)
                 .reduce((s, g) => s + g.monto, 0);
               const porcentaje = total > 0 ? (suma / total) * 100 : 0;
               return (
-                <li key={c}>
-                  {c}: {dinero.format(suma)}
+                <li key={c} className="fila-categoria">
+                  <span className="nombre">
+                    <IconoCategoria nombre={c} /> {c}
+                  </span>
+                  <span>{dinero.format(suma)}</span>
                   <div className="barra">
                     <div
                       className="relleno"
