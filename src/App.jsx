@@ -75,8 +75,13 @@ function App() {
         if (data) setPresupuesto(data.presupuesto);
       });
   }, [sesion]);
-  const mes = new Date().toISOString().slice(0, 7);
-  const delMes = gastos.filter((g) => g.fecha.startsWith(mes));
+  const hoy = new Date();
+  const delMes = gastos.filter((g) => {
+    const d = new Date(g.fecha);
+    return (
+      d.getFullYear() === hoy.getFullYear() && d.getMonth() === hoy.getMonth()
+    );
+  });
   const total = delMes.reduce((suma, g) => suma + g.monto, 0);
   const recientes = [...delMes].reverse();
 
