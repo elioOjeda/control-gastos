@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import Acceso from "./Acceso";
 import IconoCategoria from "./IconoCategoria";
+import BarraInferior from "./BarraInferior";
 import {
   IconAlertTriangle,
   IconDeviceFloppy,
@@ -50,6 +51,7 @@ function App() {
   const [editCategoria, setEditCategoria] = useState("");
   const [errorCarga, setErrorCarga] = useState(false);
   const [cambiando, setCambiando] = useState(false);
+  const [pagina, setPagina] = useState("inicio");
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -349,6 +351,7 @@ function App() {
           </ul>
         </section>
       </div>
+      <BarraInferior pagina={pagina} setPagina={setPagina} />
     </>
   );
 }
