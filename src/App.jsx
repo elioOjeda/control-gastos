@@ -158,7 +158,7 @@ function App() {
       <header className="barra-superior">
         <div className="logo">
           <IconWallet size={28} color="#f08a59" />
-          <h1>Gastos de Generales</h1>
+          <h1>Gastos Generales</h1>
         </div>
         <button
           onClick={salir}
