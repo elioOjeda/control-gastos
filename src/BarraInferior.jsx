@@ -16,7 +16,7 @@ const PESTANAS = [
 
 function BarraInferior({ pagina, setPagina }) {
   return (
-    <nav className="barra-inferior">
+    <nav className="barra-inferior" aria-label="Navegación principal">
       {PESTANAS.map(({ id, texto, Icono }) =>
         id === "anadir" ? (
           <button
