@@ -10,7 +10,7 @@ function Acceso() {
     <div className="tarjeta">
       <div className="marca">
         <IconWallet size={48} color="#f08a59" />
-        <h1>Gastos de Generales</h1>
+        <h1>Gastos Generales</h1>
       </div>
       <h2>{entrando ? "Iniciar sesión" : "Crear una cuenta"}</h2>
       {entrando ? <Login /> : <Registro />}
