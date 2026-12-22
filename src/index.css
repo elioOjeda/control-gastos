@@ -272,31 +272,6 @@ button {
   }
 }
 
-.chips {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  margin-top: 0.8rem;
-  padding-bottom: 0.3rem;
-}
-
-.chip {
-  flex: none;
-  background: #2d3142;
-  color: #f5f5f5;
-  border: 1px solid #5c6378;
-  font-weight: normal;
-  padding: 0.4rem 0.8rem;
-  border-radius: 999px;
-}
-
-.chip.activo {
-  background: #f08a59;
-  color: #2d3142;
-  border-color: #f08a59;
-  font-weight: bold;
-}
-
 .lista {
   list-style: none;
   padding: 0;
