@@ -240,17 +240,6 @@ button {
   margin-top: 0;
 }
 
-.columnas {
-  display: grid;
-  gap: 1rem;
-}
-
-@media (min-width: 768px) {
-  .columnas {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 .panel-titulo {
   margin-bottom: 0.8rem;
   display: flex;
@@ -258,8 +247,9 @@ button {
   align-items: center;
 }
 
-.panel-titulo h2 {
+.panel-titulo h3 {
   margin: 0;
+  font-size: 1.1rem;
 }
 
 .detalle {

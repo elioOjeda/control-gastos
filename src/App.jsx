@@ -101,6 +101,7 @@ function App() {
     }
     setGastos([...gastos, data]);
     setMonto("");
+    setPagina("inicio");
   }
   async function salir() {
     await supabase.auth.signOut();
@@ -162,14 +163,6 @@ function App() {
           <IconWallet size={28} color="#f08a59" />
           <h1>Gastos Generales</h1>
         </div>
-        <button
-          onClick={salir}
-          aria-label="Cerrar sesión"
-          title="Cerrar sesión"
-        >
-          <IconLogout size={18} />
-          <span className="solo-compu">Cerrar sesión</span>
-        </button>
       </header>
       {errorCarga && (
         <p className="error">
@@ -177,85 +170,64 @@ function App() {
           página.
         </p>
       )}
-      <section className="panel">
-        <div className="panel-titulo">
-          <h2>Presupuesto mensual</h2>
-          <button
-            type="button"
-            className="enlace"
-            onClick={() => setCambiando(!cambiando)}
-          >
-            <IconPencil size={18} /> {cambiando ? "Cerrar" : "Cambiar"}
-          </button>
-        </div>
-        {cambiando && (
-          <form onSubmit={cambiarPresupuesto}>
+      {pagina === "inicio" && (
+        <section className="panel">
+          <p className="detalle">Te queda este mes:</p>
+          <p className="queda">{dinero.format(presupuesto - total)}</p>
+          <p className="detalle">De un total de {dinero.format(presupuesto)}</p>
+          <progress value={total} max={presupuesto} />
+          <p className="detalle">
+            {Math.round((total / presupuesto) * 100)}% consumido ·{" "}
+            {dinero.format(total)} gastados
+          </p>
+          {total >= presupuesto * 0.8 && (
+            <p className="aviso">
+              <IconAlertTriangle size={18} /> Cuidado: ya consumiste el 80% de
+              tu presupuesto
+            </p>
+          )}
+        </section>
+      )}
+      {pagina === "anadir" && (
+        <section className="panel">
+          <h2>Anotar gasto</h2>
+          <form onSubmit={agregar} className="form-anotar">
             <input
               type="number"
               min="0.01"
               step="0.01"
-              value={nuevoPresupuesto}
-              onChange={(e) => setNuevoPresupuesto(e.target.value)}
+              value={monto}
+              onChange={(e) => setMonto(e.target.value)}
               onKeyDown={soloNumeros}
-              placeholder="Nuevo presupuesto"
-              required
+              placeholder="Q"
             />
-            <button>Guardar</button>
-          </form>
-        )}
-        <p className="detalle">Te queda este mes:</p>
-        <p className="queda">{dinero.format(presupuesto - total)}</p>
-        <p className="detalle">De un total de {dinero.format(presupuesto)}</p>
-        <progress value={total} max={presupuesto} />
-        <p className="detalle">
-          {Math.round((total / presupuesto) * 100)}% consumido ·{" "}
-          {dinero.format(total)} gastados
-        </p>
-        {total >= presupuesto * 0.8 && (
-          <p className="aviso">
-            <IconAlertTriangle size={18} /> Cuidado: ya consumiste el 80% de tu
-            presupuesto
-          </p>
-        )}
-      </section>
-      <section className="panel">
-        <h2>Anotar gasto</h2>
-        <form onSubmit={agregar} className="form-anotar">
-          <input
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={monto}
-            onChange={(e) => setMonto(e.target.value)}
-            onKeyDown={soloNumeros}
-            placeholder="Q"
-          />
-          <select
-            value={categoria}
-            onChange={(e) => setCategoria(e.target.value)}
-          >
-            {CATEGORIAS.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-          <button>
-            <IconPlus size={18} /> Anotar
-          </button>
-        </form>
-        <div className="chips">
-          {CATEGORIAS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={c === categoria ? "chip activo" : "chip"}
-              onClick={() => setCategoria(c)}
+            <select
+              value={categoria}
+              onChange={(e) => setCategoria(e.target.value)}
             >
-              <IconoCategoria nombre={c} /> {c}
+              {CATEGORIAS.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            <button>
+              <IconPlus size={18} /> Anotar
             </button>
-          ))}
-        </div>
-      </section>
-      <div className="columnas">
+          </form>
+          <div className="chips">
+            {CATEGORIAS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={c === categoria ? "chip activo" : "chip"}
+                onClick={() => setCategoria(c)}
+              >
+                <IconoCategoria nombre={c} /> {c}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {pagina === "reportes" && (
         <section className="panel">
           <h2>Gastos por categoría</h2>
           <ul className="lista">
@@ -281,6 +253,8 @@ function App() {
             })}
           </ul>
         </section>
+      )}
+      {pagina === "inicio" && (
         <section className="panel">
           <h2>Mis gastos</h2>
           <ul className="lista">
@@ -350,7 +324,49 @@ function App() {
             ))}
           </ul>
         </section>
-      </div>
+      )}
+      {pagina === "categorias" && (
+        <section className="panel">
+          <h2>Mis categorías</h2>
+          <p className="detalle">
+            Próximamente podrás crear y editar tus categorías.
+          </p>
+        </section>
+      )}
+      {pagina === "ajustes" && (
+        <section className="panel">
+          <h2>Ajustes</h2>
+          <div className="panel-titulo">
+            <h3>Presupuesto mensual</h3>
+            <button
+              type="button"
+              className="enlace"
+              onClick={() => setCambiando(!cambiando)}
+            >
+              <IconPencil size={18} /> {cambiando ? "Cerrar" : "Cambiar"}
+            </button>
+          </div>
+          {cambiando && (
+            <form onSubmit={cambiarPresupuesto}>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={nuevoPresupuesto}
+                onChange={(e) => setNuevoPresupuesto(e.target.value)}
+                onKeyDown={soloNumeros}
+                placeholder="Nuevo presupuesto"
+                required
+              />
+              <button>Guardar</button>
+            </form>
+          )}
+          <button onClick={salir}>
+            <IconLogout size={18} />
+            Cerrar sesión
+          </button>
+        </section>
+      )}
       <BarraInferior pagina={pagina} setPagina={setPagina} />
     </>
   );
