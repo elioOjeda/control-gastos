@@ -244,7 +244,7 @@ function App() {
       )}
       {pagina === "inicio" && (
         <section className="panel">
-          <h2>Mis gastos</h2>
+          <h2>Gastos recientes</h2>
           <ul className="lista">
             {recientes.map((g) => (
               <li key={g.id} className="tarjeta-gasto">
