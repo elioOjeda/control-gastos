@@ -213,18 +213,6 @@ function App() {
               <IconPlus size={18} /> Anotar
             </button>
           </form>
-          <div className="chips">
-            {CATEGORIAS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={c === categoria ? "chip activo" : "chip"}
-                onClick={() => setCategoria(c)}
-              >
-                <IconoCategoria nombre={c} /> {c}
-              </button>
-            ))}
-          </div>
         </section>
       )}
       {pagina === "reportes" && (
