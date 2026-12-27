@@ -1,6 +1,6 @@
 -- H27 (#64), ADR 002, paso 1 de 2 (ampliar): tabla de categorías y gastos.categoria_id.
 -- No borra nada: la app publicada sigue usando gastos.categoria hasta la migración 006.
--- Se corre a mano en Supabase > SQL Editor.
+-- Se corrió a mano en Supabase > SQL Editor el 2026-12-27. Revisión: 0 gastos sin categoria_id.
 
 begin;
 
