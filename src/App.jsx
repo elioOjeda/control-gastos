@@ -34,7 +34,7 @@ function App() {
   const [gastos, setGastos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [monto, setMonto] = useState("");
-  const [categoria, setCategoria] = useState("Comida");
+  const [categoria, setCategoria] = useState("");
   const [sesion, setSesion] = useState(null);
   const [presupuesto, setPresupuesto] = useState(6500);
   const [nuevoPresupuesto, setNuevoPresupuesto] = useState("");
@@ -74,6 +74,10 @@ function App() {
       .order("id")
       .then(({ data }) => {
         setCategorias(data || []);
+        if (data?.length)
+          setCategoria((actual) =>
+            data.some((c) => c.id === actual) ? actual : data[0].id,
+          );
       });
   }, [sesion]);
   const hoy = new Date();
@@ -85,8 +89,7 @@ function App() {
   });
   const total = delMes.reduce((suma, g) => suma + g.monto, 0);
   const recientes = [...delMes].reverse();
-  const idDe = (nombre) =>
-    categorias.find((c) => c.nombre === nombre)?.id ?? null;
+  const nombreDe = (id) => categorias.find((c) => c.id === id)?.nombre ?? "";
 
   async function agregar(e) {
     e.preventDefault();
@@ -94,8 +97,7 @@ function App() {
     const { data, error } = await supabase
       .from("gastos")
       .insert({
-        categoria,
-        categoria_id: idDe(categoria),
+        categoria_id: categoria,
         monto: Number(monto),
       })
       .select()
@@ -126,7 +128,7 @@ function App() {
   function empezarEdicion(g) {
     setEditando(g.id);
     setEditMonto(String(g.monto));
-    setEditCategoria(g.categoria);
+    setEditCategoria(g.categoria_id);
   }
   async function guardarEdicion(e) {
     e.preventDefault();
@@ -134,8 +136,7 @@ function App() {
     const { data, error } = await supabase
       .from("gastos")
       .update({
-        categoria: editCategoria,
-        categoria_id: idDe(editCategoria),
+        categoria_id: editCategoria,
         monto: Number(editMonto),
       })
       .eq("id", editando)
@@ -213,10 +214,12 @@ function App() {
             />
             <select
               value={categoria}
-              onChange={(e) => setCategoria(e.target.value)}
+              onChange={(e) => setCategoria(Number(e.target.value))}
             >
               {categorias.map((c) => (
-                <option key={c.id}>{c.nombre}</option>
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
               ))}
             </select>
             <button disabled={categorias.length === 0}>
@@ -231,7 +234,7 @@ function App() {
           <ul className="lista">
             {categorias.map((c) => {
               const suma = delMes
-                .filter((g) => g.categoria === c.nombre)
+                .filter((g) => g.categoria_id === c.id)
                 .reduce((s, g) => s + g.monto, 0);
               const porcentaje = total > 0 ? (suma / total) * 100 : 0;
               return (
@@ -262,10 +265,12 @@ function App() {
                   <form onSubmit={guardarEdicion}>
                     <select
                       value={editCategoria}
-                      onChange={(e) => setEditCategoria(e.target.value)}
+                      onChange={(e) => setEditCategoria(Number(e.target.value))}
                     >
                       {categorias.map((c) => (
-                        <option key={c.id}>{c.nombre}</option>
+                        <option key={c.id} value={c.id}>
+                          {c.nombre}
+                        </option>
                       ))}
                     </select>
                     <input
@@ -292,9 +297,9 @@ function App() {
                 ) : (
                   <>
                     <span className="info-gasto">
-                      <IconoCategoria nombre={g.categoria} />
+                      <IconoCategoria nombre={nombreDe(g.categoria_id)} />
                       <span>
-                        <strong>{g.categoria}</strong>
+                        <strong>{nombreDe(g.categoria_id)}</strong>
                         <small>
                           {dinero.format(g.monto)} · {fechaCorta(g.fecha)}
                         </small>
