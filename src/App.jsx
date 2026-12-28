@@ -14,15 +14,6 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-const CATEGORIAS = [
-  "Comida",
-  "Transporte",
-  "Servicios",
-  "Entretenimiento",
-  "Cerveza",
-  "Arbitraje",
-  "Otros",
-];
 function soloNumeros(e) {
   if (["e", "E", "+", "-"].includes(e.key)) e.preventDefault();
 }
@@ -41,6 +32,7 @@ function fechaCorta(fecha) {
 }
 function App() {
   const [gastos, setGastos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
   const [monto, setMonto] = useState("");
   const [categoria, setCategoria] = useState("Comida");
   const [sesion, setSesion] = useState(null);
@@ -76,6 +68,13 @@ function App() {
       .then(({ data }) => {
         if (data) setPresupuesto(data.presupuesto);
       });
+    supabase
+      .from("categorias")
+      .select("id, nombre")
+      .order("id")
+      .then(({ data }) => {
+        setCategorias(data || []);
+      });
   }, [sesion]);
   const hoy = new Date();
   const delMes = gastos.filter((g) => {
@@ -86,13 +85,19 @@ function App() {
   });
   const total = delMes.reduce((suma, g) => suma + g.monto, 0);
   const recientes = [...delMes].reverse();
+  const idDe = (nombre) =>
+    categorias.find((c) => c.nombre === nombre)?.id ?? null;
 
   async function agregar(e) {
     e.preventDefault();
     if (Number(monto) <= 0) return;
     const { data, error } = await supabase
       .from("gastos")
-      .insert({ categoria, monto: Number(monto) })
+      .insert({
+        categoria,
+        categoria_id: idDe(categoria),
+        monto: Number(monto),
+      })
       .select()
       .single();
     if (error) {
@@ -106,6 +111,7 @@ function App() {
   async function salir() {
     await supabase.auth.signOut();
     setGastos([]);
+    setCategorias([]);
     setPresupuesto(6500);
   }
   async function borrar(id) {
@@ -127,7 +133,11 @@ function App() {
     if (Number(editMonto) <= 0) return;
     const { data, error } = await supabase
       .from("gastos")
-      .update({ categoria: editCategoria, monto: Number(editMonto) })
+      .update({
+        categoria: editCategoria,
+        categoria_id: idDe(editCategoria),
+        monto: Number(editMonto),
+      })
       .eq("id", editando)
       .select()
       .single();
@@ -205,11 +215,11 @@ function App() {
               value={categoria}
               onChange={(e) => setCategoria(e.target.value)}
             >
-              {CATEGORIAS.map((c) => (
-                <option key={c}>{c}</option>
+              {categorias.map((c) => (
+                <option key={c.id}>{c.nombre}</option>
               ))}
             </select>
-            <button>
+            <button disabled={categorias.length === 0}>
               <IconPlus size={18} /> Anotar
             </button>
           </form>
@@ -219,15 +229,15 @@ function App() {
         <section className="panel">
           <h2>Gastos por categoría</h2>
           <ul className="lista">
-            {CATEGORIAS.map((c) => {
+            {categorias.map((c) => {
               const suma = delMes
-                .filter((g) => g.categoria === c)
+                .filter((g) => g.categoria === c.nombre)
                 .reduce((s, g) => s + g.monto, 0);
               const porcentaje = total > 0 ? (suma / total) * 100 : 0;
               return (
-                <li key={c} className="fila-categoria">
+                <li key={c.id} className="fila-categoria">
                   <span className="nombre">
-                    <IconoCategoria nombre={c} /> {c}
+                    <IconoCategoria nombre={c.nombre} /> {c.nombre}
                   </span>
                   <span>{dinero.format(suma)}</span>
                   <div className="barra">
@@ -254,8 +264,8 @@ function App() {
                       value={editCategoria}
                       onChange={(e) => setEditCategoria(e.target.value)}
                     >
-                      {CATEGORIAS.map((c) => (
-                        <option key={c}>{c}</option>
+                      {categorias.map((c) => (
+                        <option key={c.id}>{c.nombre}</option>
                       ))}
                     </select>
                     <input
