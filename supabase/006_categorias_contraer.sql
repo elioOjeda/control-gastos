@@ -1,7 +1,7 @@
 -- H27 (#64), ADR 002, paso 2 de 2 (contraer), parte 1: categoria_id pasa a ser obligatoria
 -- y gastos.categoria opcional. La app publicada (PR #72) envía los dos campos, así que sigue
 -- funcionando. La columna gastos.categoria se borra después, en la migración 007.
--- Se corre a mano en Supabase > SQL Editor.
+-- Se corrió a mano en Supabase > SQL Editor el 2026-12-28. Revisión: 0 gastos sin categoria_id.
 
 begin;
 
