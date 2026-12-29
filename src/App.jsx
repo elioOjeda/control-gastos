@@ -44,6 +44,8 @@ function App() {
   const [errorCarga, setErrorCarga] = useState(false);
   const [cambiando, setCambiando] = useState(false);
   const [pagina, setPagina] = useState("inicio");
+  const [creando, setCreando] = useState(false);
+  const [nuevaCategoria, setNuevaCategoria] = useState("");
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -70,7 +72,7 @@ function App() {
       });
     supabase
       .from("categorias")
-      .select("id, nombre")
+      .select("id, nombre, user_id")
       .order("id")
       .then(({ data }) => {
         setCategorias(data || []);
@@ -164,9 +166,52 @@ function App() {
     setNuevoPresupuesto("");
     setCambiando(false);
   }
+  async function crearCategoria(e) {
+    e.preventDefault();
+    const nombre = nuevaCategoria.trim();
+    if (!nombre) return;
+    const repetida = categorias.some(
+      (c) => c.nombre.toLowerCase() === nombre.toLowerCase(),
+    );
+    if (repetida) {
+      alert("❌ Ya existe una categoría con ese nombre");
+      return;
+    }
+    if (!confirm(`¿Crear la categoría "${nombre}"?`)) return;
+    const { data, error } = await supabase
+      .from("categorias")
+      .insert({ nombre })
+      .select("id, nombre, user_id")
+      .single();
+    if (error) {
+      alert(
+        error.code === "23505"
+          ? "❌ Ya existe una categoría con ese nombre"
+          : "❌ No se pudo crear la categoría",
+      );
+      return;
+    }
+    setCategorias([...categorias, data]);
+    setCategoria(data.id);
+    setNuevaCategoria("");
+    setCreando(false);
+  }
   if (!sesion) {
     return <Acceso />;
   }
+  const formNuevaCategoria = creando && (
+    <form onSubmit={crearCategoria}>
+      <input
+        type="text"
+        value={nuevaCategoria}
+        onChange={(e) => setNuevaCategoria(e.target.value)}
+        placeholder="Nombre (Ej. Gimnasio)"
+        maxLength={30}
+        required
+      />
+      <button>Crear</button>
+    </form>
+  );
   return (
     <>
       <header className="barra-superior">
@@ -201,7 +246,17 @@ function App() {
       )}
       {pagina === "anadir" && (
         <section className="panel">
-          <h2>Anotar gasto</h2>
+          <div className="panel-titulo">
+            <h2>Anotar gasto</h2>
+            <button
+              type="button"
+              className="enlace"
+              onClick={() => setCreando(!creando)}
+            >
+              <IconPlus size={18} /> {creando ? "Cerrar" : "Nueva categoría"}
+            </button>
+          </div>
+          {formNuevaCategoria}
           <form onSubmit={agregar} className="form-anotar">
             <input
               type="number"
@@ -330,10 +385,30 @@ function App() {
       )}
       {pagina === "categorias" && (
         <section className="panel">
-          <h2>Mis categorías</h2>
-          <p className="detalle">
-            Próximamente podrás crear y editar tus categorías.
-          </p>
+          <div className="panel-titulo">
+            <h2>Mis categorías</h2>
+            <button
+              type="button"
+              className="enlace"
+              onClick={() => setCreando(!creando)}
+            >
+              <IconPlus size={18} /> {creando ? "Cerrar" : "Nueva"}
+            </button>
+          </div>
+          {formNuevaCategoria}
+          <ul className="lista">
+            {categorias.map((c) => (
+              <li key={c.id} className="tarjeta-gasto">
+                <span className="info-gasto">
+                  <IconoCategoria nombre={c.nombre} />
+                  <span>
+                    <strong>{c.nombre}</strong>
+                    <small>{c.user_id ? "Personalizada" : "General"}</small>
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {pagina === "ajustes" && (

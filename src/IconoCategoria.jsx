@@ -19,7 +19,11 @@ const ICONOS = {
 };
 
 function IconoCategoria({ nombre }) {
-  const Icono = ICONOS[nombre] ?? IconPackage;
+  const Icono = ICONOS[nombre];
+  if (!nombre) return <IconPackage size={18} />;
+  if (!Icono) {
+    return <span className="inicial">{nombre.charAt(0).toUpperCase()}</span>;
+  }
   return <Icono size={18} />;
 }
 
