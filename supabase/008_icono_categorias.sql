@@ -1,7 +1,7 @@
 -- H30 (#78): cada categoría puede tener un ícono.
 -- Se guarda una clave corta (por ejemplo 'barbell'); el código decide cómo se dibuja.
 -- Opcional: sin ícono, la app muestra la inicial. No rompe la app publicada (no usa la columna).
--- Se corre a mano en Supabase > SQL Editor.
+-- Se corrió a mano en Supabase > SQL Editor el 2026-12-29. Revisión: 0 generales sin ícono.
 
 begin;
 
