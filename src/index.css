@@ -317,6 +317,13 @@ button {
   gap: 0.6rem;
 }
 
+.inicial {
+  width: 18px;
+  text-align: center;
+  font-weight: 700;
+  color: #f08a59;
+}
+
 .info-gasto small {
   display: block;
   color: #bfc0c0;

@@ -70,7 +70,7 @@ function App() {
       });
     supabase
       .from("categorias")
-      .select("id, nombre")
+      .select("id, nombre, user_id")
       .order("id")
       .then(({ data }) => {
         setCategorias(data || []);
@@ -331,9 +331,19 @@ function App() {
       {pagina === "categorias" && (
         <section className="panel">
           <h2>Mis categorías</h2>
-          <p className="detalle">
-            Próximamente podrás crear y editar tus categorías.
-          </p>
+          <ul className="lista">
+            {categorias.map((c) => (
+              <li key={c.id} className="tarjeta-gasto">
+                <span className="info-gasto">
+                  <IconoCategoria nombre={c.nombre} />
+                  <span>
+                    <strong>{c.nombre}</strong>
+                    <small>{c.user_id ? "Personalizada" : "General"}</small>
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {pagina === "ajustes" && (
