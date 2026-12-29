@@ -44,6 +44,8 @@ function App() {
   const [errorCarga, setErrorCarga] = useState(false);
   const [cambiando, setCambiando] = useState(false);
   const [pagina, setPagina] = useState("inicio");
+  const [creando, setCreando] = useState(false);
+  const [nuevaCategoria, setNuevaCategoria] = useState("");
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -163,6 +165,31 @@ function App() {
     setPresupuesto(nuevo);
     setNuevoPresupuesto("");
     setCambiando(false);
+  }
+  async function crearCategoria(e) {
+    e.preventDefault();
+    const nombre = nuevaCategoria.trim();
+    if (!nombre) return;
+    const repetida = categorias.some(
+      (c) => c.nombre.toLowerCase() === nombre.toLowerCase(),
+    );
+    if (repetida) {
+      alert("❌ Ya existe una categoría con ese nombre");
+      return;
+    }
+    if (!confirm(`¿Crear la categoría "${nombre}"?`)) return;
+    const { data, error } = await supabase
+      .from("categorias")
+      .insert({ nombre })
+      .select("id, nombre, user_id")
+      .single();
+    if (error) {
+      alert("❌ No se pudo crear la categoría");
+      return;
+    }
+    setCategorias([...categorias, data]);
+    setNuevaCategoria("");
+    setCreando(false);
   }
   if (!sesion) {
     return <Acceso />;
@@ -330,7 +357,28 @@ function App() {
       )}
       {pagina === "categorias" && (
         <section className="panel">
-          <h2>Mis categorías</h2>
+          <div className="panel-titulo">
+            <h2>Mis categorías</h2>
+            <button
+              type="button"
+              className="enlace"
+              onClick={() => setCreando(!creando)}
+            >
+              <IconPlus size={18} /> {creando ? "Cerrar" : "Nueva"}
+            </button>
+          </div>
+          {creando && (
+            <form onSubmit={crearCategoria}>
+              <input
+                value={nuevaCategoria}
+                onChange={(e) => setNuevaCategoria(e.target.value)}
+                placeholder="Nombre (ej. Gimnasio)"
+                maxLength={30}
+                required
+              />
+              <button>Crear</button>
+            </form>
+          )}
           <ul className="lista">
             {categorias.map((c) => (
               <li key={c.id} className="tarjeta-gasto">
