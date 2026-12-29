@@ -184,16 +184,34 @@ function App() {
       .select("id, nombre, user_id")
       .single();
     if (error) {
-      alert("❌ No se pudo crear la categoría");
+      alert(
+        error.code === "23505"
+          ? "❌ Ya existe una categoría con ese nombre"
+          : "❌ No se pudo crear la categoría",
+      );
       return;
     }
     setCategorias([...categorias, data]);
+    setCategoria(data.id);
     setNuevaCategoria("");
     setCreando(false);
   }
   if (!sesion) {
     return <Acceso />;
   }
+  const formNuevaCategoria = creando && (
+    <form onSubmit={crearCategoria}>
+      <input
+        type="text"
+        value={nuevaCategoria}
+        onChange={(e) => setNuevaCategoria(e.target.value)}
+        placeholder="Nombre (Ej. Gimnasio)"
+        maxLength={30}
+        required
+      />
+      <button>Crear</button>
+    </form>
+  );
   return (
     <>
       <header className="barra-superior">
@@ -228,7 +246,17 @@ function App() {
       )}
       {pagina === "anadir" && (
         <section className="panel">
-          <h2>Anotar gasto</h2>
+          <div className="panel-titulo">
+            <h2>Anotar gasto</h2>
+            <button
+              type="button"
+              className="enlace"
+              onClick={() => setCreando(!creando)}
+            >
+              <IconPlus size={18} /> {creando ? "Cerrar" : "Nueva categoría"}
+            </button>
+          </div>
+          {formNuevaCategoria}
           <form onSubmit={agregar} className="form-anotar">
             <input
               type="number"
@@ -367,18 +395,7 @@ function App() {
               <IconPlus size={18} /> {creando ? "Cerrar" : "Nueva"}
             </button>
           </div>
-          {creando && (
-            <form onSubmit={crearCategoria}>
-              <input
-                value={nuevaCategoria}
-                onChange={(e) => setNuevaCategoria(e.target.value)}
-                placeholder="Nombre (ej. Gimnasio)"
-                maxLength={30}
-                required
-              />
-              <button>Crear</button>
-            </form>
-          )}
+          {formNuevaCategoria}
           <ul className="lista">
             {categorias.map((c) => (
               <li key={c.id} className="tarjeta-gasto">
