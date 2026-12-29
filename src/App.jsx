@@ -196,6 +196,28 @@ function App() {
     setNuevaCategoria("");
     setCreando(false);
   }
+  async function borrarCategoria(c) {
+    const tieneGastos = gastos.some((g) => g.categoria_id === c.id);
+    if (tieneGastos) {
+      alert(
+        `❌ "${c.nombre}" tiene gastos. Cámbialos a otra categoría antes de borrarla.`,
+      );
+      return;
+    }
+    if (!confirm(`¿Borrar la categoría "${c.nombre}"?`)) return;
+    const { error } = await supabase.from("categorias").delete().eq("id", c.id);
+    if (error) {
+      alert(
+        error.code === "23503"
+          ? `❌ "${c.nombre}" tiene gastos. Cámbialos a otra categoría antes de borrarla.`
+          : "❌ No se pudo borrar la categoría",
+      );
+      return;
+    }
+    setCategorias(categorias.filter((x) => x.id !== c.id));
+    if (categoria === c.id) setCategoria(categorias[0].id);
+    if (editCategoria === c.id) setEditando(null);
+  }
   if (!sesion) {
     return <Acceso />;
   }
@@ -406,6 +428,17 @@ function App() {
                     <small>{c.user_id ? "Personalizada" : "General"}</small>
                   </span>
                 </span>
+                {c.user_id && (
+                  <span className="acciones">
+                    <button
+                      onClick={() => borrarCategoria(c)}
+                      aria-label={`Borrar ${c.nombre}`}
+                      title="Borrar"
+                    >
+                      <IconTrash size={18} />
+                    </button>
+                  </span>
+                )}
               </li>
             ))}
           </ul>
