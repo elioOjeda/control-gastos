@@ -72,7 +72,7 @@ function App() {
       });
     supabase
       .from("categorias")
-      .select("id, nombre, user_id")
+      .select("id, nombre, user_id, icono")
       .order("id")
       .then(({ data }) => {
         setCategorias(data || []);
@@ -91,7 +91,8 @@ function App() {
   });
   const total = delMes.reduce((suma, g) => suma + g.monto, 0);
   const recientes = [...delMes].reverse();
-  const nombreDe = (id) => categorias.find((c) => c.id === id)?.nombre ?? "";
+  const categoriaDe = (id) => categorias.find((c) => c.id === id);
+  const nombreDe = (id) => categoriaDe(id)?.nombre ?? "";
 
   async function agregar(e) {
     e.preventDefault();
@@ -181,7 +182,7 @@ function App() {
     const { data, error } = await supabase
       .from("categorias")
       .insert({ nombre })
-      .select("id, nombre, user_id")
+      .select("id, nombre, user_id, icono")
       .single();
     if (error) {
       alert(
@@ -317,7 +318,7 @@ function App() {
               return (
                 <li key={c.id} className="fila-categoria">
                   <span className="nombre">
-                    <IconoCategoria nombre={c.nombre} /> {c.nombre}
+                    <IconoCategoria categoria={c} /> {c.nombre}
                   </span>
                   <span>{dinero.format(suma)}</span>
                   <div className="barra">
@@ -374,7 +375,7 @@ function App() {
                 ) : (
                   <>
                     <span className="info-gasto">
-                      <IconoCategoria nombre={nombreDe(g.categoria_id)} />
+                      <IconoCategoria categoria={categoriaDe(g.categoria_id)} />
                       <span>
                         <strong>{nombreDe(g.categoria_id)}</strong>
                         <small>
@@ -422,7 +423,7 @@ function App() {
             {categorias.map((c) => (
               <li key={c.id} className="tarjeta-gasto">
                 <span className="info-gasto">
-                  <IconoCategoria nombre={c.nombre} />
+                  <IconoCategoria categoria={c} />
                   <span>
                     <strong>{c.nombre}</strong>
                     <small>{c.user_id ? "Personalizada" : "General"}</small>
