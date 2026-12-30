@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import Acceso from "./Acceso";
 import IconoCategoria from "./IconoCategoria";
+import { GRUPOS, ICONOS } from "./iconos";
 import BarraInferior from "./BarraInferior";
 import {
   IconAlertTriangle,
@@ -46,6 +47,7 @@ function App() {
   const [pagina, setPagina] = useState("inicio");
   const [creando, setCreando] = useState(false);
   const [nuevaCategoria, setNuevaCategoria] = useState("");
+  const [nuevoIcono, setNuevoIcono] = useState(null);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -72,7 +74,7 @@ function App() {
       });
     supabase
       .from("categorias")
-      .select("id, nombre, user_id")
+      .select("id, nombre, user_id, icono")
       .order("id")
       .then(({ data }) => {
         setCategorias(data || []);
@@ -91,7 +93,8 @@ function App() {
   });
   const total = delMes.reduce((suma, g) => suma + g.monto, 0);
   const recientes = [...delMes].reverse();
-  const nombreDe = (id) => categorias.find((c) => c.id === id)?.nombre ?? "";
+  const categoriaDe = (id) => categorias.find((c) => c.id === id);
+  const nombreDe = (id) => categoriaDe(id)?.nombre ?? "";
 
   async function agregar(e) {
     e.preventDefault();
@@ -180,8 +183,8 @@ function App() {
     if (!confirm(`¿Crear la categoría "${nombre}"?`)) return;
     const { data, error } = await supabase
       .from("categorias")
-      .insert({ nombre })
-      .select("id, nombre, user_id")
+      .insert({ nombre, icono: nuevoIcono })
+      .select("id, nombre, user_id, icono")
       .single();
     if (error) {
       alert(
@@ -194,6 +197,7 @@ function App() {
     setCategorias([...categorias, data]);
     setCategoria(data.id);
     setNuevaCategoria("");
+    setNuevoIcono(null);
     setCreando(false);
   }
   async function borrarCategoria(c) {
@@ -222,7 +226,7 @@ function App() {
     return <Acceso />;
   }
   const formNuevaCategoria = creando && (
-    <form onSubmit={crearCategoria}>
+    <form onSubmit={crearCategoria} className="form-categoria">
       <input
         type="text"
         value={nuevaCategoria}
@@ -231,6 +235,30 @@ function App() {
         maxLength={30}
         required
       />
+      <div className="selector-iconos">
+        {GRUPOS.map((grupo) => (
+          <fieldset key={grupo.nombre}>
+            <legend>{grupo.nombre}</legend>
+            {grupo.iconos.map(([clave, etiqueta]) => {
+              const Icono = ICONOS[clave];
+              return (
+                <button
+                  type="button"
+                  key={clave}
+                  aria-label={etiqueta}
+                  title={etiqueta}
+                  aria-pressed={nuevoIcono === clave}
+                  onClick={() =>
+                    setNuevoIcono(nuevoIcono === clave ? null : clave)
+                  }
+                >
+                  <Icono size={22} />
+                </button>
+              );
+            })}
+          </fieldset>
+        ))}
+      </div>
       <button>Crear</button>
     </form>
   );
@@ -317,7 +345,7 @@ function App() {
               return (
                 <li key={c.id} className="fila-categoria">
                   <span className="nombre">
-                    <IconoCategoria nombre={c.nombre} /> {c.nombre}
+                    <IconoCategoria categoria={c} /> {c.nombre}
                   </span>
                   <span>{dinero.format(suma)}</span>
                   <div className="barra">
@@ -374,7 +402,7 @@ function App() {
                 ) : (
                   <>
                     <span className="info-gasto">
-                      <IconoCategoria nombre={nombreDe(g.categoria_id)} />
+                      <IconoCategoria categoria={categoriaDe(g.categoria_id)} />
                       <span>
                         <strong>{nombreDe(g.categoria_id)}</strong>
                         <small>
@@ -422,7 +450,7 @@ function App() {
             {categorias.map((c) => (
               <li key={c.id} className="tarjeta-gasto">
                 <span className="info-gasto">
-                  <IconoCategoria nombre={c.nombre} />
+                  <IconoCategoria categoria={c} />
                   <span>
                     <strong>{c.nombre}</strong>
                     <small>{c.user_id ? "Personalizada" : "General"}</small>
