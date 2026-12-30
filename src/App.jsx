@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import Acceso from "./Acceso";
 import IconoCategoria from "./IconoCategoria";
+import { GRUPOS, ICONOS } from "./iconos";
 import BarraInferior from "./BarraInferior";
 import {
   IconAlertTriangle,
@@ -46,6 +47,7 @@ function App() {
   const [pagina, setPagina] = useState("inicio");
   const [creando, setCreando] = useState(false);
   const [nuevaCategoria, setNuevaCategoria] = useState("");
+  const [nuevoIcono, setNuevoIcono] = useState(null);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -181,7 +183,7 @@ function App() {
     if (!confirm(`¿Crear la categoría "${nombre}"?`)) return;
     const { data, error } = await supabase
       .from("categorias")
-      .insert({ nombre })
+      .insert({ nombre, icono: nuevoIcono })
       .select("id, nombre, user_id, icono")
       .single();
     if (error) {
@@ -195,6 +197,7 @@ function App() {
     setCategorias([...categorias, data]);
     setCategoria(data.id);
     setNuevaCategoria("");
+    setNuevoIcono(null);
     setCreando(false);
   }
   async function borrarCategoria(c) {
@@ -223,7 +226,7 @@ function App() {
     return <Acceso />;
   }
   const formNuevaCategoria = creando && (
-    <form onSubmit={crearCategoria}>
+    <form onSubmit={crearCategoria} className="form-categoria">
       <input
         type="text"
         value={nuevaCategoria}
@@ -232,6 +235,30 @@ function App() {
         maxLength={30}
         required
       />
+      <div className="selector-iconos">
+        {GRUPOS.map((grupo) => (
+          <fieldset key={grupo.nombre}>
+            <legend>{grupo.nombre}</legend>
+            {grupo.iconos.map(([clave, etiqueta]) => {
+              const Icono = ICONOS[clave];
+              return (
+                <button
+                  type="button"
+                  key={clave}
+                  aria-label={etiqueta}
+                  title={etiqueta}
+                  aria-pressed={nuevoIcono === clave}
+                  onClick={() =>
+                    setNuevoIcono(nuevoIcono === clave ? null : clave)
+                  }
+                >
+                  <Icono size={22} />
+                </button>
+              );
+            })}
+          </fieldset>
+        ))}
+      </div>
       <button>Crear</button>
     </form>
   );
