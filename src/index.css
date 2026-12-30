@@ -433,3 +433,44 @@ body {
   border-color: #f08a59;
   color: #f08a59;
 }
+
+/* H28: borrar todos mis datos */
+.peligro {
+  background: #c93c37;
+  color: #fff;
+}
+
+.peligro:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.confirmar-borrado {
+  border: 1px solid #c93c37;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.confirmar-borrado p {
+  margin: 0 0 0.6rem;
+}
+
+.confirmar-borrado label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #bfc0c0;
+}
+
+.acciones-borrado {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.acciones-borrado .secundario {
+  background: #3a3f55;
+  color: #f5f5f5;
+}

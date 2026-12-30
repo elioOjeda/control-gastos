@@ -49,6 +49,8 @@ function App() {
   const [nuevaCategoria, setNuevaCategoria] = useState("");
   const [nuevoIcono, setNuevoIcono] = useState(null);
   const [editandoCategoria, setEditandoCategoria] = useState(null);
+  const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
+  const [textoBorrar, setTextoBorrar] = useState("");
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -121,6 +123,34 @@ function App() {
     setGastos([]);
     setCategorias([]);
     setPresupuesto(6500);
+    cancelarBorrado();
+    cerrarFormCategoria();
+    setPagina("inicio");
+  }
+  function cancelarBorrado() {
+    setConfirmandoBorrado(false);
+    setTextoBorrar("");
+  }
+  function irA(nuevaPagina) {
+    cancelarBorrado();
+    cerrarFormCategoria();
+    setPagina(nuevaPagina);
+  }
+  async function borrarMisDatos() {
+    const { error } = await supabase.rpc("borrar_mis_datos");
+    if (error) {
+      alert("❌ No se pudieron borrar tus datos. No se borró nada.");
+      return;
+    }
+    const generales = categorias.filter((c) => !c.user_id);
+    setGastos([]);
+    setCategorias(generales);
+    setCategoria(generales[0]?.id ?? "");
+    setPresupuesto(6500);
+    setEditando(null);
+    cerrarFormCategoria();
+    cancelarBorrado();
+    setPagina("inicio");
   }
   async function borrar(id) {
     if (!confirm("¿Borrar este gasto?")) return;
@@ -537,9 +567,57 @@ function App() {
             <IconLogout size={18} />
             Cerrar sesión
           </button>
+          <h3>Datos</h3>
+          {confirmandoBorrado ? (
+            <div className="confirmar-borrado">
+              <p className="aviso">
+                <IconAlertTriangle size={18} /> ¿Borrar todos tus datos?
+              </p>
+              <p>
+                Se borrarán tus gastos, tus categorías y tu presupuesto. No se
+                puede deshacer. Tu cuenta sigue existiendo y podrás volver a
+                entrar.
+              </p>
+              <label>
+                Escribe BORRAR para confirmar
+                <input
+                  type="text"
+                  value={textoBorrar}
+                  onChange={(e) => setTextoBorrar(e.target.value)}
+                  autoComplete="off"
+                  autoFocus
+                />
+              </label>
+              <div className="acciones-borrado">
+                <button
+                  type="button"
+                  className="secundario"
+                  onClick={cancelarBorrado}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="peligro"
+                  disabled={textoBorrar !== "BORRAR"}
+                  onClick={borrarMisDatos}
+                >
+                  <IconTrash size={18} /> Borrar todo
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="peligro"
+              onClick={() => setConfirmandoBorrado(true)}
+            >
+              <IconTrash size={18} /> Borrar todos mis datos
+            </button>
+          )}
         </section>
       )}
-      <BarraInferior pagina={pagina} setPagina={setPagina} />
+      <BarraInferior pagina={pagina} setPagina={irA} />
     </>
   );
 }
