@@ -48,6 +48,7 @@ function App() {
   const [creando, setCreando] = useState(false);
   const [nuevaCategoria, setNuevaCategoria] = useState("");
   const [nuevoIcono, setNuevoIcono] = useState(null);
+  const [editandoCategoria, setEditandoCategoria] = useState(null);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -169,36 +170,56 @@ function App() {
     setNuevoPresupuesto("");
     setCambiando(false);
   }
-  async function crearCategoria(e) {
+  async function guardarCategoria(e) {
     e.preventDefault();
     const nombre = nuevaCategoria.trim();
     if (!nombre) return;
     const repetida = categorias.some(
-      (c) => c.nombre.toLowerCase() === nombre.toLowerCase(),
+      (c) =>
+        c.id !== editandoCategoria &&
+        c.nombre.toLowerCase() === nombre.toLowerCase(),
     );
     if (repetida) {
       alert("❌ Ya existe una categoría con ese nombre");
       return;
     }
-    if (!confirm(`¿Crear la categoría "${nombre}"?`)) return;
-    const { data, error } = await supabase
-      .from("categorias")
-      .insert({ nombre, icono: nuevoIcono })
+    if (!editandoCategoria && !confirm(`¿Crear la categoría "${nombre}"?`))
+      return;
+    const cambios = { nombre, icono: nuevoIcono };
+    const consulta = editandoCategoria
+      ? supabase.from("categorias").update(cambios).eq("id", editandoCategoria)
+      : supabase.from("categorias").insert(cambios);
+    const { data, error } = await consulta
       .select("id, nombre, user_id, icono")
       .single();
     if (error) {
       alert(
         error.code === "23505"
           ? "❌ Ya existe una categoría con ese nombre"
-          : "❌ No se pudo crear la categoría",
+          : "❌ No se pudo guardar la categoría",
       );
       return;
     }
-    setCategorias([...categorias, data]);
-    setCategoria(data.id);
+    if (editandoCategoria) {
+      setCategorias(categorias.map((c) => (c.id === data.id ? data : c)));
+    } else {
+      setCategorias([...categorias, data]);
+      setCategoria(data.id);
+    }
+    cerrarFormCategoria();
+  }
+  function cerrarFormCategoria() {
     setNuevaCategoria("");
     setNuevoIcono(null);
+    setEditandoCategoria(null);
     setCreando(false);
+  }
+  function editarCategoria(c) {
+    setEditandoCategoria(c.id);
+    setNuevaCategoria(c.nombre);
+    setNuevoIcono(c.icono);
+    setCreando(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function borrarCategoria(c) {
     const tieneGastos = gastos.some((g) => g.categoria_id === c.id);
@@ -221,12 +242,13 @@ function App() {
     setCategorias(categorias.filter((x) => x.id !== c.id));
     if (categoria === c.id) setCategoria(categorias[0].id);
     if (editCategoria === c.id) setEditando(null);
+    if (editandoCategoria === c.id) cerrarFormCategoria();
   }
   if (!sesion) {
     return <Acceso />;
   }
   const formNuevaCategoria = creando && (
-    <form onSubmit={crearCategoria} className="form-categoria">
+    <form onSubmit={guardarCategoria} className="form-categoria">
       <input
         type="text"
         value={nuevaCategoria}
@@ -259,7 +281,7 @@ function App() {
           </fieldset>
         ))}
       </div>
-      <button>Crear</button>
+      <button>{editandoCategoria ? "Guardar" : "Crear"}</button>
     </form>
   );
   return (
@@ -301,7 +323,9 @@ function App() {
             <button
               type="button"
               className="enlace"
-              onClick={() => setCreando(!creando)}
+              onClick={() =>
+                creando ? cerrarFormCategoria() : setCreando(true)
+              }
             >
               <IconPlus size={18} /> {creando ? "Cerrar" : "Nueva categoría"}
             </button>
@@ -440,7 +464,9 @@ function App() {
             <button
               type="button"
               className="enlace"
-              onClick={() => setCreando(!creando)}
+              onClick={() =>
+                creando ? cerrarFormCategoria() : setCreando(true)
+              }
             >
               <IconPlus size={18} /> {creando ? "Cerrar" : "Nueva"}
             </button>
@@ -458,6 +484,13 @@ function App() {
                 </span>
                 {c.user_id && (
                   <span className="acciones">
+                    <button
+                      onClick={() => editarCategoria(c)}
+                      aria-label={`Editar ${c.nombre}`}
+                      title="Editar"
+                    >
+                      <IconPencil size={18} />
+                    </button>
                     <button
                       onClick={() => borrarCategoria(c)}
                       aria-label={`Borrar ${c.nombre}`}
