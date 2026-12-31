@@ -1,4 +1,4 @@
-# CI: prueba cada PR hacia main (lint + build) antes del merge. No publica nada.
+# CI: prueba cada PR hacia main (lint + tests + build) antes del merge. No publica nada.
 name: Probar PR
 
 on:
@@ -19,4 +19,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build

@@ -15,9 +15,11 @@ npm run dev                # http://localhost:5173/control-gastos/ (note the bas
 npm run lint               # ESLint
 npm run build              # production build into dist/
 npx prettier --check src   # formatting (Prettier defaults, not a dependency)
+npm test                   # Vitest, once, with TZ=America/Guatemala
+npm run test:watch         # Vitest in watch mode (run it in its own terminal tab)
 ```
 
-There is no test framework, so features are checked by hand in the browser against the issue's acceptance criteria. Claude has no app password: logged-in checks are done by Zetsu, who sends screenshots.
+Vitest tests cover only the pure logic in `src/logica.js` (dates, totals, CSV), in `src/logica.test.js`. Put new pure logic there with a test, not inside components. There are no component or end-to-end tests yet, so UI is still checked by hand in the browser against the issue's acceptance criteria. The test script pins `TZ=America/Guatemala` so date tests give the same result locally and on GitHub (UTC). Claude has no app password: logged-in checks are done by Zetsu, who sends screenshots.
 
 ## Things the code does not show
 
@@ -26,7 +28,7 @@ There is no test framework, so features are checked by hand in the browser again
 - Security relies on RLS (`auth.uid() = user_id`). Each new operation on a table needs its own policy, and update policies need both `using` and `with check`, because without one Supabase silently affects zero rows.
 - Only the publishable key may be used in the frontend, because everything in `src` ships to the browser. Values live in `.env.local` (gitignored); restart the dev server after changing it.
 - Dates are stored in UTC, and the app filters and shows them in local time (Guatemala, UTC-6). Compare local year and month, not the UTC text.
-- The deploy keeps `hornear` and `publicar` as two jobs to avoid an artifact race. Its check on PRs is named `probar`.
+- The deploy keeps `hornear` and `publicar` as two jobs to avoid an artifact race. Its check on PRs is named `probar`, and both run lint, `npm test` and build.
 
 ## Workflow
 
