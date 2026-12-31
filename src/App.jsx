@@ -11,6 +11,8 @@ import {
   IconPencil,
   IconPlus,
   IconTrash,
+  IconTrendingDown,
+  IconTrendingUp,
   IconWallet,
   IconX,
 } from "@tabler/icons-react";
@@ -88,13 +90,20 @@ function App() {
       });
   }, [sesion]);
   const hoy = new Date();
-  const delMes = gastos.filter((g) => {
+  const mesPasado = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+  const esDelMes = (g, referencia) => {
     const d = new Date(g.fecha);
     return (
-      d.getFullYear() === hoy.getFullYear() && d.getMonth() === hoy.getMonth()
+      d.getFullYear() === referencia.getFullYear() &&
+      d.getMonth() === referencia.getMonth()
     );
-  });
+  };
+  const delMes = gastos.filter((g) => esDelMes(g, hoy));
   const total = delMes.reduce((suma, g) => suma + g.monto, 0);
+  const totalMesPasado = gastos
+    .filter((g) => esDelMes(g, mesPasado))
+    .reduce((suma, g) => suma + g.monto, 0);
+  const diferencia = total - totalMesPasado;
   const recientes = [...delMes].reverse();
   const categoriaDe = (id) => categorias.find((c) => c.id === id);
   const nombreDe = (id) => categoriaDe(id)?.nombre ?? "";
@@ -389,6 +398,32 @@ function App() {
       )}
       {pagina === "reportes" && (
         <section className="panel">
+          <h2>Este mes vs. el anterior</h2>
+          <div className="comparacion">
+            <p>
+              <small>Este mes</small>
+              <strong>{dinero.format(total)}</strong>
+            </p>
+            <p>
+              <small>Mes anterior</small>
+              <strong>
+                {totalMesPasado > 0 ? dinero.format(totalMesPasado) : "—"}
+              </strong>
+              {totalMesPasado === 0 && <small>Sin gastos registrados</small>}
+            </p>
+          </div>
+          {totalMesPasado > 0 && (
+            <p className={diferencia > 0 ? "mas" : "menos"}>
+              {diferencia > 0 ? (
+                <IconTrendingUp size={18} />
+              ) : (
+                <IconTrendingDown size={18} />
+              )}
+              {dinero.format(Math.abs(diferencia))} (
+              {Math.round((Math.abs(diferencia) / totalMesPasado) * 100)}%){" "}
+              {diferencia > 0 ? "más" : "menos"} que el mes pasado
+            </p>
+          )}
           <h2>Gastos por categoría</h2>
           <ul className="lista">
             {categorias.map((c) => {
