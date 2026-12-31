@@ -7,6 +7,7 @@ import BarraInferior from "./BarraInferior";
 import {
   IconAlertTriangle,
   IconDeviceFloppy,
+  IconDownload,
   IconLogout,
   IconPencil,
   IconPlus,
@@ -107,7 +108,32 @@ function App() {
   const recientes = [...delMes].reverse();
   const categoriaDe = (id) => categorias.find((c) => c.id === id);
   const nombreDe = (id) => categoriaDe(id)?.nombre ?? "";
-
+  function descargarCSV() {
+    const filas = [
+      ["Fecha", "Categoría", "Monto (Q)"],
+      ...delMes.map((g) => [
+        new Date(g.fecha).toLocaleString("es-GT"),
+        nombreDe(g.categoria_id),
+        g.monto.toFixed(2),
+      ]),
+    ];
+    const csv = filas
+      .map((fila) =>
+        fila
+          .map((celda) => `"${String(celda).replaceAll('"', '""')}"`)
+          .join(","),
+      )
+      .join("\r\n");
+    const archivo = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(archivo);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = `gastos-${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}.csv`;
+    enlace.click();
+    URL.revokeObjectURL(url);
+  }
   async function agregar(e) {
     e.preventDefault();
     if (Number(monto) <= 0) return;
@@ -447,6 +473,14 @@ function App() {
               );
             })}
           </ul>
+          <button
+            type="button"
+            className="primario"
+            onClick={descargarCSV}
+            disabled={delMes.length === 0}
+          >
+            <IconDownload size={18} /> Descargar CSV
+          </button>
         </section>
       )}
       {pagina === "inicio" && (
