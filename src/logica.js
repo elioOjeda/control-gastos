@@ -30,3 +30,11 @@ export function nombreArchivoCSV(fecha) {
   const mes = String(fecha.getMonth() + 1).padStart(2, "0");
   return `gastos-${fecha.getFullYear()}-${mes}.csv`;
 }
+
+export function estadoLimite(gastado, limite) {
+  return {
+    restante: limite - gastado,
+    porcentaje: Math.round((gastado / limite) * 100),
+    excedido: gastado > limite,
+  };
+}

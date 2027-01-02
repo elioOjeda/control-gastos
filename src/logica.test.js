@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   aCSV,
   esDelMes,
+  estadoLimite,
   mesAnterior,
   nombreArchivoCSV,
   porcentajeCambio,
@@ -93,5 +94,31 @@ describe("aCSV", () => {
 describe("nombreArchivoCSV", () => {
   it("usa el mes con dos dígitos", () => {
     expect(nombreArchivoCSV(new Date(2026, 8, 5))).toBe("gastos-2026-09.csv");
+  });
+});
+
+describe("estadoLimite", () => {
+  it("dentro del límite: cuánto queda y qué porcentaje lleva", () => {
+    expect(estadoLimite(300, 500)).toEqual({
+      restante: 200,
+      porcentaje: 60,
+      excedido: false,
+    });
+  });
+
+  it("pasado del límite: restante negativo y excedido", () => {
+    expect(estadoLimite(650, 500)).toEqual({
+      restante: -150,
+      porcentaje: 130,
+      excedido: true,
+    });
+  });
+
+  it("justo en el límite no cuenta como excedido", () => {
+    expect(estadoLimite(500, 500)).toEqual({
+      restante: 0,
+      porcentaje: 100,
+      excedido: false,
+    });
   });
 });
