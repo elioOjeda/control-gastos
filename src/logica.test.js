@@ -121,4 +121,22 @@ describe("estadoLimite", () => {
       excedido: false,
     });
   });
+
+  it("suma con decimales exacta al límite no cuenta como excedido", () => {
+    const gastado = sumar([
+      { monto: 44.38 },
+      { monto: 107.67 },
+      { monto: 24.24 },
+      { monto: 11.56 },
+    ]);
+    expect(estadoLimite(gastado, 187.85)).toEqual({
+      restante: 0,
+      porcentaje: 100,
+      excedido: false,
+    });
+  });
+
+  it("el porcentaje no llega a 100 antes del límite", () => {
+    expect(estadoLimite(498, 500).porcentaje).toBe(99);
+  });
 });

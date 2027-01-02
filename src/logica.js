@@ -32,9 +32,11 @@ export function nombreArchivoCSV(fecha) {
 }
 
 export function estadoLimite(gastado, limite) {
+  const gastadoCentavos = Math.round(gastado * 100);
+  const limiteCentavos = Math.round(limite * 100);
   return {
-    restante: limite - gastado,
-    porcentaje: Math.round((gastado / limite) * 100),
-    excedido: gastado > limite,
+    restante: (limiteCentavos - gastadoCentavos) / 100,
+    porcentaje: Math.floor((gastadoCentavos * 100) / limiteCentavos),
+    excedido: gastadoCentavos > limiteCentavos,
   };
 }
