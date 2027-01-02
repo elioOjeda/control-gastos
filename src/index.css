@@ -519,3 +519,19 @@ body {
 .menos {
   color: #7bd389;
 }
+
+/* H23: límite por categoría en Reportes */
+.fila-categoria .limite {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #bfc0c0;
+}
+
+.fila-categoria .limite.excedido {
+  color: #ff8a7a;
+  font-weight: 600;
+}

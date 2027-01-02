@@ -6,6 +6,7 @@ import { GRUPOS, ICONOS } from "./iconos";
 import {
   aCSV,
   esDelMes,
+  estadoLimite,
   mesAnterior,
   nombreArchivoCSV,
   porcentajeCambio,
@@ -19,6 +20,7 @@ import {
   IconLogout,
   IconPencil,
   IconPlus,
+  IconTarget,
   IconTrash,
   IconTrendingDown,
   IconTrendingUp,
@@ -62,6 +64,9 @@ function App() {
   const [editandoCategoria, setEditandoCategoria] = useState(null);
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
   const [textoBorrar, setTextoBorrar] = useState("");
+  const [limites, setLimites] = useState({});
+  const [limiteDe, setLimiteDe] = useState(null);
+  const [montoLimite, setMontoLimite] = useState("");
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
@@ -96,6 +101,16 @@ function App() {
           setCategoria((actual) =>
             data.some((c) => c.id === actual) ? actual : data[0].id,
           );
+      });
+    supabase
+      .from("limites_categoria")
+      .select("categoria_id, monto")
+      .then(({ data }) => {
+        setLimites(
+          Object.fromEntries(
+            (data || []).map((l) => [l.categoria_id, l.monto]),
+          ),
+        );
       });
   }, [sesion]);
   const hoy = new Date();
@@ -151,8 +166,10 @@ function App() {
     setGastos([]);
     setCategorias([]);
     setPresupuesto(6500);
+    setLimites({});
     cancelarBorrado();
     cerrarFormCategoria();
+    cerrarLimite();
     setPagina("inicio");
   }
   function cancelarBorrado() {
@@ -162,6 +179,7 @@ function App() {
   function irA(nuevaPagina) {
     cancelarBorrado();
     cerrarFormCategoria();
+    cerrarLimite();
     setPagina(nuevaPagina);
   }
   async function borrarMisDatos() {
@@ -175,8 +193,10 @@ function App() {
     setCategorias(generales);
     setCategoria(generales[0]?.id ?? "");
     setPresupuesto(6500);
+    setLimites({});
     setEditando(null);
     cerrarFormCategoria();
+    cerrarLimite();
     cancelarBorrado();
     setPagina("inicio");
   }
@@ -272,7 +292,50 @@ function App() {
     setEditandoCategoria(null);
     setCreando(false);
   }
+  function abrirLimite(c) {
+    setLimiteDe(c.id);
+    setMontoLimite(limites[c.id] ?? "");
+    cerrarFormCategoria();
+  }
+  function cerrarLimite() {
+    setLimiteDe(null);
+    setMontoLimite("");
+  }
+  async function guardarLimite(e) {
+    e.preventDefault();
+    const monto = Number(montoLimite);
+    if (!(monto > 0)) return;
+    const { error } = await supabase
+      .from("limites_categoria")
+      .upsert(
+        { user_id: sesion.user.id, categoria_id: limiteDe, monto },
+        { onConflict: "user_id,categoria_id" },
+      );
+    if (error) {
+      alert("No se pudo guardar el límite. Intenta de nuevo.");
+      return;
+    }
+    setLimites((actual) => ({ ...actual, [limiteDe]: monto }));
+    cerrarLimite();
+  }
+  async function quitarLimite() {
+    const { error } = await supabase
+      .from("limites_categoria")
+      .delete()
+      .eq("categoria_id", limiteDe);
+    if (error) {
+      alert("No se pudo quitar el límite. Intenta de nuevo.");
+      return;
+    }
+    setLimites((actual) => {
+      const copia = { ...actual };
+      delete copia[limiteDe];
+      return copia;
+    });
+    cerrarLimite();
+  }
   function editarCategoria(c) {
+    cerrarLimite();
     setEditandoCategoria(c.id);
     setNuevaCategoria(c.nombre);
     setNuevoIcono(c.icono);
@@ -448,6 +511,8 @@ function App() {
             {categorias.map((c) => {
               const suma = sumar(delMes.filter((g) => g.categoria_id === c.id));
               const porcentaje = total > 0 ? (suma / total) * 100 : 0;
+              const limite = limites[c.id];
+              const estado = limite ? estadoLimite(suma, limite) : null;
               return (
                 <li key={c.id} className="fila-categoria">
                   <span className="nombre">
@@ -460,6 +525,24 @@ function App() {
                       style={{ width: `${porcentaje}%` }}
                     />
                   </div>
+                  {estado && (
+                    <p
+                      className={estado.excedido ? "limite excedido" : "limite"}
+                    >
+                      {estado.excedido ? (
+                        <>
+                          <IconAlertTriangle size={16} /> Te pasaste por{" "}
+                          {dinero.format(-estado.restante)} de tu límite de{" "}
+                          {dinero.format(limite)}
+                        </>
+                      ) : (
+                        <>
+                          Quedan {dinero.format(estado.restante)} de{" "}
+                          {dinero.format(limite)} ({estado.porcentaje}% usado)
+                        </>
+                      )}
+                    </p>
+                  )}
                 </li>
               );
             })}
@@ -565,30 +648,85 @@ function App() {
           <ul className="lista">
             {categorias.map((c) => (
               <li key={c.id} className="tarjeta-gasto">
-                <span className="info-gasto">
-                  <IconoCategoria categoria={c} />
-                  <span>
-                    <strong>{c.nombre}</strong>
-                    <small>{c.user_id ? "Personalizada" : "General"}</small>
-                  </span>
-                </span>
-                {c.user_id && (
-                  <span className="acciones">
-                    <button
-                      onClick={() => editarCategoria(c)}
-                      aria-label={`Editar ${c.nombre}`}
-                      title="Editar"
-                    >
-                      <IconPencil size={18} />
+                {limiteDe === c.id ? (
+                  <form onSubmit={guardarLimite}>
+                    <IconoCategoria categoria={c} />
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      value={montoLimite}
+                      onChange={(e) => setMontoLimite(e.target.value)}
+                      onKeyDown={soloNumeros}
+                      placeholder="Q"
+                      aria-label={`Límite mensual de ${c.nombre}`}
+                      autoFocus
+                      required
+                    />
+                    <button aria-label="Guardar límite" title="Guardar">
+                      <IconDeviceFloppy size={18} />
                     </button>
+                    {limites[c.id] && (
+                      <button
+                        type="button"
+                        onClick={quitarLimite}
+                        aria-label="Quitar límite"
+                        title="Quitar límite"
+                      >
+                        <IconTrash size={18} />
+                      </button>
+                    )}
                     <button
-                      onClick={() => borrarCategoria(c)}
-                      aria-label={`Borrar ${c.nombre}`}
-                      title="Borrar"
+                      type="button"
+                      onClick={cerrarLimite}
+                      aria-label="Cancelar"
+                      title="Cancelar"
                     >
-                      <IconTrash size={18} />
+                      <IconX size={18} />
                     </button>
-                  </span>
+                  </form>
+                ) : (
+                  <>
+                    <span className="info-gasto">
+                      <IconoCategoria categoria={c} />
+                      <span>
+                        <strong>{c.nombre}</strong>
+                        <small>
+                          {c.user_id ? "Personalizada" : "General"}
+                          {limites[c.id] && (
+                            <> · Límite {dinero.format(limites[c.id])}</>
+                          )}
+                        </small>
+                      </span>
+                    </span>
+                    <span className="acciones">
+                      <button
+                        onClick={() => abrirLimite(c)}
+                        aria-label={`Límite de ${c.nombre}`}
+                        title="Límite mensual"
+                      >
+                        <IconTarget size={18} />
+                      </button>
+                      {c.user_id && (
+                        <>
+                          <button
+                            onClick={() => editarCategoria(c)}
+                            aria-label={`Editar ${c.nombre}`}
+                            title="Editar"
+                          >
+                            <IconPencil size={18} />
+                          </button>
+                          <button
+                            onClick={() => borrarCategoria(c)}
+                            aria-label={`Borrar ${c.nombre}`}
+                            title="Borrar"
+                          >
+                            <IconTrash size={18} />
+                          </button>
+                        </>
+                      )}
+                    </span>
+                  </>
                 )}
               </li>
             ))}
