@@ -3,6 +3,14 @@ import { supabase } from "./supabase";
 import Acceso from "./Acceso";
 import IconoCategoria from "./IconoCategoria";
 import { GRUPOS, ICONOS } from "./iconos";
+import {
+  aCSV,
+  esDelMes,
+  mesAnterior,
+  nombreArchivoCSV,
+  porcentajeCambio,
+  sumar,
+} from "./logica";
 import BarraInferior from "./BarraInferior";
 import {
   IconAlertTriangle,
@@ -91,19 +99,10 @@ function App() {
       });
   }, [sesion]);
   const hoy = new Date();
-  const mesPasado = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
-  const esDelMes = (g, referencia) => {
-    const d = new Date(g.fecha);
-    return (
-      d.getFullYear() === referencia.getFullYear() &&
-      d.getMonth() === referencia.getMonth()
-    );
-  };
+  const mesPasado = mesAnterior(hoy);
   const delMes = gastos.filter((g) => esDelMes(g, hoy));
-  const total = delMes.reduce((suma, g) => suma + g.monto, 0);
-  const totalMesPasado = gastos
-    .filter((g) => esDelMes(g, mesPasado))
-    .reduce((suma, g) => suma + g.monto, 0);
+  const total = sumar(delMes);
+  const totalMesPasado = sumar(gastos.filter((g) => esDelMes(g, mesPasado)));
   const diferencia = total - totalMesPasado;
   const recientes = [...delMes].reverse();
   const categoriaDe = (id) => categorias.find((c) => c.id === id);
@@ -117,20 +116,14 @@ function App() {
         g.monto.toFixed(2),
       ]),
     ];
-    const csv = filas
-      .map((fila) =>
-        fila
-          .map((celda) => `"${String(celda).replaceAll('"', '""')}"`)
-          .join(","),
-      )
-      .join("\r\n");
+    const csv = aCSV(filas);
     const archivo = new Blob(["\uFEFF" + csv], {
       type: "text/csv;charset=utf-8",
     });
     const url = URL.createObjectURL(archivo);
     const enlace = document.createElement("a");
     enlace.href = url;
-    enlace.download = `gastos-${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}.csv`;
+    enlace.download = nombreArchivoCSV(hoy);
     enlace.click();
     URL.revokeObjectURL(url);
   }
@@ -446,16 +439,14 @@ function App() {
                 <IconTrendingDown size={18} />
               )}
               {dinero.format(Math.abs(diferencia))} (
-              {Math.round((Math.abs(diferencia) / totalMesPasado) * 100)}%){" "}
+              {porcentajeCambio(total, totalMesPasado)}%){" "}
               {diferencia > 0 ? "más" : "menos"} que el mes pasado
             </p>
           )}
           <h2>Gastos por categoría</h2>
           <ul className="lista">
             {categorias.map((c) => {
-              const suma = delMes
-                .filter((g) => g.categoria_id === c.id)
-                .reduce((s, g) => s + g.monto, 0);
+              const suma = sumar(delMes.filter((g) => g.categoria_id === c.id));
               const porcentaje = total > 0 ? (suma / total) * 100 : 0;
               return (
                 <li key={c.id} className="fila-categoria">
